@@ -1,68 +1,105 @@
-// Meow-Politics-Helper：本地刷题工具（原"喵喵学习小助手"）。
+// Meow-Politics-Helper（喵喵学习小助手）v4.3：本地政治刷题助手。
 //
-// main 只负责装配：构建各层依赖、注册路由、打开浏览器、启动服务。
+// main 仅承担配置解析、三层依赖装配（Repo -> Service -> Handler -> Router）与 Hertz 生命周期管理。
 package main
 
 import (
+	"context"
 	"embed"
+	"flag"
+	"fmt"
 	"io/fs"
-	"log"
+	"os"
 	"os/exec"
 	"runtime"
 	"strings"
-	"time"
 
 	"github.com/cloudwego/hertz/pkg/app/server"
+	"github.com/cloudwego/hertz/pkg/common/hlog"
 
-	"quiz/internal/course"
-	"quiz/internal/httpapi"
-	"quiz/internal/quiz"
-	"quiz/internal/service"
-	"quiz/internal/session"
-	"quiz/internal/store"
+	"quiz/internal/biz/handler"
+	"quiz/internal/biz/mw"
+	"quiz/internal/biz/repo"
+	"quiz/internal/biz/router"
+	"quiz/internal/biz/service"
 )
 
 //go:embed clean_outputs web/dist
 var embeddedFS embed.FS
 
 func main() {
-	// 数据层
-	st := store.New("user_data")
-	if err := st.EnsureDir(); err != nil {
-		log.Fatalf("无法创建用户数据目录: %v", err)
+	var (
+		addr        = flag.String("addr", "", "HTTP 监听地址（例如 0.0.0.0:8899，优先级高于 -port）")
+		port        = flag.String("port", "8899", "HTTP 监听端口")
+		dataDir     = flag.String("data-dir", "user_data", "本地用户数据保存目录")
+		noBrowser   = flag.Bool("no-browser", false, "启动时不自动打开系统默认浏览器")
+		showVersion = flag.Bool("version", false, "打印版本号并退出")
+	)
+	flag.Parse()
+
+	if *showVersion {
+		fmt.Printf("Meow-Politics-Helper v%s\n", service.AppVersion)
+		return
 	}
 
-	// 题库层：从 clean_outputs/ 下的 meta.json 自动发现并加载内置题库，
-	// 与用户自定义题库共用一个注册表
-	registry := course.NewRegistry()
-	if err := course.LoadBanksFromFS(registry, embeddedFS, "clean_outputs"); err != nil {
-		log.Fatalf("加载内置题库失败: %v", err)
+	bindAddr := strings.TrimSpace(*addr)
+	if bindAddr == "" {
+		bindAddr = "0.0.0.0:" + strings.TrimSpace(*port)
 	}
 
-	// 业务层
-	quizSvc := &quiz.Service{Store: st}
-	banks := &service.BankService{Store: st, Registry: registry}
-	sessions := session.NewManager()
-	handlers := httpapi.NewHandlers(st, registry, quizSvc, banks, sessions)
-
-	// 装配服务
-	h := server.Default(server.WithHostPorts(httpapi.DefaultBindAddress))
-	httpapi.RegisterRoutes(h, embeddedFS, handlers)
-
-	log.Printf("喵喵学习小助手已启动，监听于 http://%s", httpapi.DefaultBindAddress)
-	for _, addr := range httpapi.DetectLANAddresses(httpapi.ServerPort(httpapi.DefaultBindAddress)) {
-		log.Printf("同一局域网可访问: %s (%s)", addr.URL, addr.Name)
+	// 1. 数据访问层（Repository）
+	fileStore := repo.NewFileStore(*dataDir)
+	if err := fileStore.EnsureBaseDir(); err != nil {
+		hlog.Fatalf("无法创建用户数据根目录 %s: %v", *dataDir, err)
 	}
 
-	go func() {
-		time.Sleep(1 * time.Second) // 等待服务启动
-		openBrowser("http://localhost:" + httpapi.ServerPort(httpapi.DefaultBindAddress))
-	}()
+	bankRepo := repo.NewBankRepo(fileStore)
+	if err := bankRepo.LoadBuiltinFromFS(embeddedFS, "clean_outputs"); err != nil {
+		hlog.Fatalf("加载内置题库失败: %v", err)
+	}
+	recordRepo := repo.NewRecordRepo(fileStore)
+	sessionRepo := repo.NewSessionRepo()
+
+	// 2. 业务逻辑层（Service）
+	userSvc := service.NewUserService(fileStore, recordRepo, sessionRepo)
+	bankSvc := service.NewBankService(bankRepo, recordRepo)
+	quizSvc := service.NewQuizService(bankRepo, recordRepo, sessionRepo)
+	systemSvc := service.NewSystemService(bindAddr)
+
+	// 3. 表现层与路由装配（Handler & Router）
+	hd := handler.New(userSvc, bankSvc, quizSvc, systemSvc)
+
+	distFS, err := fs.Sub(embeddedFS, "web/dist")
+	if err != nil {
+		hlog.Fatalf("无法访问嵌入的前端产物 web/dist（请先执行 cd web && npm run build）: %v", err)
+	}
+
+	h := server.Default(
+		server.WithHostPorts(bindAddr),
+		server.WithMaxRequestBodySize(20<<20),
+		server.WithCustomValidatorFunc(mw.NewValidatorFunc()),
+	)
+
+	if err := router.Register(h, distFS, hd); err != nil {
+		hlog.Fatalf("注册路由失败（请先构建前端产物 web/dist）: %v", err)
+	}
+
+	// 利用 Hertz Engine OnRun 钩子：确保端口真正监听就绪后再打印访问地址并拉起浏览器
+	h.OnRun = append(h.OnRun, func(ctx context.Context) error {
+		localURL := "http://localhost:" + systemSvc.Port()
+		hlog.CtxInfof(ctx, "🐱 喵喵学习小助手 v%s 已启动，本机访问: %s", service.AppVersion, localURL)
+		for _, item := range service.DetectLANAddresses(ctx, systemSvc.Port()) {
+			hlog.CtxInfof(ctx, "📱 同一局域网手机访问: %s (%s)", item.URL, item.Name)
+		}
+		if !*noBrowser {
+			go openBrowser(localURL)
+		}
+		return nil
+	})
 
 	h.Spin()
 }
 
-// openBrowser 在服务启动后打开浏览器。
 func openBrowser(url string) {
 	var cmd string
 	var args []string
@@ -84,19 +121,14 @@ func openBrowser(url string) {
 		}
 	}
 
-	log.Printf("正在尝试打开浏览器: %s %v", cmd, args)
 	if err := exec.Command(cmd, args...).Start(); err != nil {
-		log.Printf("打开浏览器失败: %v", err)
+		hlog.Warnf("自动打开浏览器失败（可手动访问 %s）: %v", url, err)
 	}
 }
 
-// isWSL 检查是否在 WSL 环境中运行。
 func isWSL() bool {
-	if data, err := exec.Command("cat", "/proc/version").Output(); err == nil {
-		return strings.Contains(string(data), "WSL")
+	if data, err := os.ReadFile("/proc/version"); err == nil {
+		return strings.Contains(strings.ToUpper(string(data)), "WSL")
 	}
 	return false
 }
-
-// 静态资源目录校验：确保 embed 的 assets 可被子文件系统访问。
-var _ fs.FS = embeddedFS

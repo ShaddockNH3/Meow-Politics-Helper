@@ -1,0 +1,125 @@
+package repo
+
+import (
+	"fmt"
+	"os"
+	"sync"
+	"testing"
+	"testing/fstest"
+
+	"quiz/internal/biz/model"
+)
+
+func TestBuiltinBanksRealDirectory(t *testing.T) {
+	// 直接校验仓库根目录 clean_outputs/ 下全部真实内置题库（含合并后的 PR #5）能否零错误加载
+	fsys := os.DirFS("../../../")
+	store := NewFileStore(t.TempDir())
+	banks := NewBankRepo(store)
+	if err := banks.LoadBuiltinFromFS(fsys, "clean_outputs"); err != nil {
+		t.Fatalf("加载真实内置题库失败: %v", err)
+	}
+	list, err := banks.ListForUser("")
+	if err != nil {
+		t.Fatalf("ListForUser 失败: %v", err)
+	}
+	if len(list) < 4 {
+		t.Fatalf("内置题库至少应有 4 门（毛概 + 3 套习概），实际 %d", len(list))
+	}
+	for _, b := range list {
+		if b.QuestionCount() == 0 {
+			t.Errorf("内置题库 %s 题数为 0", b.Key)
+		}
+		if len(b.ChapterNames) == 0 {
+			t.Errorf("内置题库 %s 缺少 chapter_names 元数据", b.Key)
+		}
+	}
+}
+
+func TestUserCustomBankIsolation(t *testing.T) {
+	store := NewFileStore(t.TempDir())
+	banks := NewBankRepo(store)
+	_ = banks.LoadBuiltinFromFS(fstest.MapFS{
+		"clean_outputs/maogai/meta.json": &fstest.MapFile{Data: []byte(`{"key":"maogai","name":"毛概"}`)},
+		"clean_outputs/maogai/0.json":    &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"内置题","options":{"A":"1","B":"2"},"correct_answer":"A"}]`)},
+	}, "clean_outputs")
+
+	// 用户 alice 与 bob 各自创建同名 custom_test，互不串库、互不覆盖
+	_, err := banks.SaveCustomPayload("alice", "custom_test", &model.CustomBankPayload{
+		Meta: model.BankMeta{CourseKey: "custom_test", CourseName: "Alice专属题库"},
+		Chapters: map[string][]model.Question{
+			"0": {{QuestionNumber: "1", QuestionType: "单选题", QuestionText: "Alice的题", Options: map[string]string{"A": "甲", "B": "乙"}, CorrectAnswer: "A"}},
+		},
+	})
+	if err != nil {
+		t.Fatalf("保存 Alice 题库失败: %v", err)
+	}
+	_, err = banks.SaveCustomPayload("bob", "custom_test", &model.CustomBankPayload{
+		Meta: model.BankMeta{CourseKey: "custom_test", CourseName: "Bob专属题库"},
+		Chapters: map[string][]model.Question{
+			"0": {{QuestionNumber: "1", QuestionType: "单选题", QuestionText: "Bob的题", Options: map[string]string{"A": "甲", "B": "乙"}, CorrectAnswer: "B"}},
+		},
+	})
+	if err != nil {
+		t.Fatalf("保存 Bob 题库失败: %v", err)
+	}
+
+	// 新用户 charlie 不应看到 alice 或 bob 的私有题库
+	charlieList, err := banks.ListForUser("charlie")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(charlieList) != 1 || charlieList[0].Key != "maogai" {
+		t.Fatalf("Charlie 不应看到他人自定义题库，实际: %+v", charlieList)
+	}
+
+	// Bob 删除自己的 custom_test 不影响 Alice
+	if err := banks.DeleteCustomBank("bob", "custom_test"); err != nil {
+		t.Fatal(err)
+	}
+	aliceQ, ok := banks.LookupQuestion("alice", "custom_test", "0", 0)
+	if !ok || aliceQ.CorrectAnswer != "A" {
+		t.Fatalf("Bob 删除同名题库后不应影响 Alice 的题库: ok=%v q=%+v", ok, aliceQ)
+	}
+}
+
+func TestRecordRepoCourseIsolationAndConcurrency(t *testing.T) {
+	store := NewFileStore(t.TempDir())
+	records := NewRecordRepo(store)
+
+	q := model.Question{
+		QuestionNumber:     "1",
+		QuestionType:       "单选题",
+		QuestionText:       "并发测试题",
+		Options:            map[string]string{"A": "1", "B": "2"},
+		CorrectAnswer:      "A",
+		OriginalChapterKey: "0",
+	}
+
+	// 并发提交 20 次答案，检验用户锁无丢写、无竞态
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			course := "maogai"
+			if idx%2 == 1 {
+				course = "xigai_yang"
+			}
+			if err := records.RecordAnswer("u1", course, q, "B", false); err != nil {
+				t.Errorf("并发写入失败: %v", err)
+			}
+		}(i)
+	}
+	wg.Wait()
+
+	var stats map[string]model.QuestionStat
+	if err := store.LoadJSON("u1", "", statsFileName, &stats); err != nil {
+		t.Fatal(err)
+	}
+	if stats["maogai_0_1"].ErrorCount != 10 || stats["xigai_yang_0_1"].ErrorCount != 10 {
+		t.Fatalf("跨课程并发统计应各自独立累计 10 次错误，实际: %s", fmt.Sprintf("%+v", stats))
+	}
+	if records.CountIncorrect("u1", "maogai") != 1 || records.CountIncorrect("u1", "xigai_yang") != 1 {
+		t.Fatal("错题本应按课程独立去重保留 1 题")
+	}
+}
