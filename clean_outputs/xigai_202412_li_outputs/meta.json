@@ -1,5 +1,9 @@
 {
   "key": "xigai_li",
   "name": "2024下习概李老师",
-  "max_chapter": 0
+  "category": "习概",
+  "max_chapter": 0,
+  "chapter_names": {
+    "0": "期末综合"
+  }
 }

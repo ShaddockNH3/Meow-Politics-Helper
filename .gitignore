@@ -1,9 +1,11 @@
 # Go构建产物
+/Meow-Politics-Helper
 /quiz
 quiz.exe
 quiz-*.exe
 quiz-*
 Meow-Politics-Helper*.exe
+dist/
 
 # 前端
 web/node_modules/
