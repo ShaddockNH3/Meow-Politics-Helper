@@ -22,7 +22,7 @@ import {
 
 const wrong = computed(() => Math.max(0, state.results.answered - state.results.correct))
 const isQuizLike = computed(() => state.mode !== 'quickReview')
-const gridBreakpoints = { xs: 0, s: 480 }
+const gridBreakpoints = { xs: 0, s: 440 }
 
 const resultStatus = computed(() => {
   if (!isQuizLike.value) return 'success'
@@ -31,35 +31,29 @@ const resultStatus = computed(() => {
   return 'warning'
 })
 
-const encouragement = computed(() => {
+const summaryText = computed(() => {
   if (!isQuizLike.value) {
-    return `本轮共速刷过目 ${totalQuestions.value} 道题目，考前印象又加深了一层喵！`
+    return `本轮共浏览 ${totalQuestions.value} 道题`
   }
-  if (accuracy.value >= 90) {
-    return '🐾 太厉害啦！猫猫疯狂给你鼓掌，保持这个手感稳过期末！'
-  }
-  if (accuracy.value >= 60) {
-    return '🐱 稳扎稳打！答错的题目已经自动收进错题本，随时可以针对性消灭～'
-  }
-  return '🧶 万事开头难，错题本已经帮你把薄弱点整理好啦，去错题回顾再刷一轮吧！'
+  return `本轮共 ${totalQuestions.value} 道题，答错题目已记录到错题本`
 })
 </script>
 
 <template>
-  <n-card size="large">
-    <n-flex vertical :size="22">
+  <n-card size="large" style="box-sizing: border-box">
+    <n-flex vertical :size="20" style="min-width: 0">
       <n-result
         :status="resultStatus"
-        :title="`本轮${modeInfo?.name || '练习'}完成啦！`"
-        :description="encouragement"
+        :title="`本次${modeInfo?.name || '练习'}已完成`"
+        :description="summaryText"
       />
 
       <n-grid
         v-if="isQuizLike"
         :cols="'2 s:4'"
         :breakpoints="gridBreakpoints"
-        :x-gap="12"
-        :y-gap="12"
+        :x-gap="10"
+        :y-gap="10"
         responsive="screen"
         item-responsive
       >
@@ -70,25 +64,25 @@ const encouragement = computed(() => {
         </n-gi>
         <n-gi>
           <n-card size="small" embedded>
-            <n-statistic label="答对题数" :value="state.results.correct" />
+            <n-statistic label="答对" :value="state.results.correct" />
           </n-card>
         </n-gi>
         <n-gi>
           <n-card size="small" embedded>
-            <n-statistic label="答错题数" :value="wrong" />
+            <n-statistic label="答错" :value="wrong" />
           </n-card>
         </n-gi>
         <n-gi>
           <n-card size="small" embedded>
             <n-statistic
-              label="本轮正确率"
+              label="正确率"
               :value="state.results.answered ? `${accuracy}%` : '—'"
             />
           </n-card>
         </n-gi>
       </n-grid>
 
-      <n-flex justify="center" :size="12">
+      <n-flex justify="center" :wrap="true" :size="12">
         <n-button
           v-if="wrong > 0 && state.mode === 'quizMode'"
           secondary
@@ -99,7 +93,7 @@ const encouragement = computed(() => {
           <template #icon>
             <n-icon :size="17"><RotateCcw :stroke-width="2" /></n-icon>
           </template>
-          立即回顾错题
+          回顾错题
         </n-button>
         <n-button type="primary" size="large" strong @click="resetForHome">
           <template #icon>

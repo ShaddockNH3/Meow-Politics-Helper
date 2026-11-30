@@ -5,21 +5,21 @@ export const MODES = [
   {
     key: 'quickReview',
     name: '速刷模式',
-    desc: '题干与标准答案同屏展示，考前冲刺高效过题',
+    desc: '看题 + 答案，考前快速过一遍',
     icon: 'zap',
     tagType: 'warning',
   },
   {
     key: 'quizMode',
     name: '答题模式',
-    desc: '沉浸式闭卷自测，服务端判分并自动沉淀错题本',
+    desc: '认真作答，记录统计与错题',
     icon: 'pen',
     tagType: 'primary',
   },
   {
     key: 'incorrectReview',
     name: '错题回顾',
-    desc: '专攻薄弱错题，支持答对后自动移出错题本',
+    desc: '只刷答错过的题，答对可自动移出',
     icon: 'rotate',
     tagType: 'error',
   },
@@ -75,7 +75,6 @@ export const state = reactive({
 
   questions: [],
   index: 0,
-  // answers: { [questionIndex]: { selections: string[], submitted: bool, correct: bool|null, correctAnswer: string, autoDeleted?: bool } }
   answers: {},
   draftSelections: [],
   submittingAnswer: false,
@@ -149,7 +148,6 @@ export function chapterLabelOf(course, chapterKey, fallbackLabel = '') {
 
 export const chapters = computed(() => chaptersOf(currentCourse.value))
 
-// ==================== 轻量 Hash 路由同步 ====================
 let suppressHashSync = false
 
 function updateHash(view) {
@@ -242,9 +240,9 @@ export async function login(userId) {
   const id = String(userId || '').trim()
   if (!id) throw new Error('请输入用户 ID')
   if (!/^[A-Za-z0-9_-]{1,50}$/.test(id)) {
-    throw new Error('用户 ID 需为 1–50 位字母、数字、下划线或短横线')
+    throw new Error('用户 ID 只能包含字母、数字、下划线和短横线')
   }
-  await withLoading('正在唤醒喵喵学习空间…', async () => {
+  await withLoading('正在建立会话…', async () => {
     await api.initSession(id)
     state.userId = id
     localStorage.setItem(USER_KEY, id)
@@ -359,7 +357,7 @@ export function selectAllChapters() {
 }
 
 export async function startMode() {
-  if (!state.selectedCourse) throw new Error('请先选择一门课程题库')
+  if (!state.selectedCourse) throw new Error('请先选择题库')
   if (state.mode !== 'incorrectReview' && state.selectedChapters.length === 0) {
     throw new Error('请至少选择一个章节')
   }
@@ -370,7 +368,7 @@ export async function startMode() {
     order_choice: state.order,
   }
 
-  await withLoading('猫猫正在为你整理题目…', async () => {
+  await withLoading('正在准备题目…', async () => {
     let data
     if (state.mode === 'incorrectReview') {
       data = await api.incorrectStart(state.userId, state.selectedCourse)
@@ -381,7 +379,7 @@ export async function startMode() {
     }
     const questions = data.questions || []
     if (!questions.length) {
-      throw new Error(data.message || '所选范围暂无可用题目')
+      throw new Error(data.message || '所选范围没有题目')
     }
     state.questions = questions
     state.index = 0
@@ -413,7 +411,7 @@ export async function submitAnswer() {
   const question = currentQuestion.value
   if (!question || state.submittingAnswer) return
   if (currentAnswerRecord.value?.submitted) return
-  if (!state.draftSelections.length) throw new Error('请先选择至少一个选项')
+  if (!state.draftSelections.length) throw new Error('请先选择答案')
 
   const userAnswer = [...state.draftSelections].sort().join('')
   state.submittingAnswer = true

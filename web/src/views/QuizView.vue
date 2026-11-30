@@ -50,15 +50,16 @@ import {
   totalQuestions,
 } from '../stores/app'
 import { loadShortcuts, normalizeKey } from '../composables/useShortcuts'
+import { useViewport } from '../composables/useViewport'
 import { optionCardOverrides } from '../theme'
 
 const message = useMessage()
 const dialog = useDialog()
+const { viewportWidth, isMobile, isCompact } = useViewport()
 
 const question = computed(() => currentQuestion.value)
 const record = computed(() => currentAnswerRecord.value)
 const isQuick = computed(() => state.mode === 'quickReview')
-const isMulti = computed(() => isMultiChoice(question.value?.question_type))
 const showAnswer = computed(() => isQuick.value || Boolean(record.value?.submitted))
 
 const activeSelections = computed(() =>
@@ -86,15 +87,17 @@ const chapterText = computed(() =>
 
 const questionTypeTag = computed(() => {
   const t = String(question.value?.question_type || '单选题')
-  if (t.includes('不定项')) return { type: 'primary', label: '不定项 · 单选或多选' }
-  if (t.includes('多选')) return { type: 'warning', label: '多选题 · 至少两项' }
+  if (t.includes('不定项')) return { type: 'primary', label: '不定项' }
+  if (t.includes('多选')) return { type: 'warning', label: '多选题' }
   return { type: 'info', label: '单选题' }
 })
 
 const shortcuts = ref(loadShortcuts(state.userId))
 const jumpInput = ref(null)
 const paletteDrawer = ref(false)
-const gridBreakpoints = { xs: 0, s: 520, m: 860, l: 1120 }
+const gridBreakpoints = { xs: 0, s: 480, m: 768, l: 1080 }
+
+const drawerWidth = computed(() => Math.min(320, Math.max(260, viewportWidth.value - 36)))
 
 function optionStatus(key) {
   const selected = activeSelections.value.includes(key)
@@ -161,13 +164,13 @@ function selectPaletteIndex(index) {
 
 function confirmExit() {
   dialog.warning({
-    title: '结束本轮练习',
+    title: '结束本次练习',
     content:
       state.mode === 'quizMode'
-        ? '当前答题进度已自动保存在本机，下次在首页可随时继续。确定现在离开吗？'
+        ? '当前进度会自动保留在本地，下次可继续作答。确定离开吗？'
         : '确定结束本次练习并返回主菜单吗？',
-    positiveText: '结束返回',
-    negativeText: '继续刷题',
+    positiveText: '结束',
+    negativeText: '继续做题',
     onPositiveClick: () => resetForHome(),
   })
 }
@@ -215,53 +218,64 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <n-flex v-if="question" vertical :size="14">
-    <!-- 顶部状态面包屑栏 -->
-    <n-flex align="center" justify="space-between" :size="8">
-      <n-space align="center" :size="8">
+  <n-flex v-if="question" vertical :size="12" style="min-width: 0">
+    <n-flex align="center" justify="space-between" :wrap="true" :size="8">
+      <n-space align="center" :size="6">
         <n-tag size="small" round :bordered="false" type="primary">
           {{ modeInfo?.name }}
         </n-tag>
         <n-text strong style="font-size: 14px">
-          第 {{ state.index + 1 }} / {{ totalQuestions }} 题
+          {{ state.index + 1 }} / {{ totalQuestions }}
         </n-text>
         <n-text v-if="chapterText" depth="3" style="font-size: 12px">
           · {{ chapterText }}
         </n-text>
-        <n-text v-if="question.original_question_number" depth="3" style="font-size: 12px">
-          （题号 {{ question.original_question_number }}）
+        <n-text
+          v-if="!isMobile && question.original_question_number"
+          depth="3"
+          style="font-size: 12px"
+        >
+          （原题 {{ question.original_question_number }}）
         </n-text>
       </n-space>
 
       <n-flex align="center" :size="6">
-        <n-button size="small" secondary @click="paletteDrawer = true">
+        <n-button v-if="isCompact" size="tiny" secondary @click="paletteDrawer = true">
           <template #icon>
-            <n-icon :size="15"><LayoutGrid :stroke-width="1.9" /></n-icon>
+            <n-icon :size="14"><LayoutGrid :stroke-width="1.9" /></n-icon>
           </template>
           答题卡
         </n-button>
-        <n-button size="small" quaternary type="error" @click="confirmExit">
+        <n-button size="tiny" quaternary type="error" @click="confirmExit">
           <template #icon>
-            <n-icon :size="15"><Flag :stroke-width="1.9" /></n-icon>
+            <n-icon :size="14"><Flag :stroke-width="1.9" /></n-icon>
           </template>
           结束
         </n-button>
       </n-flex>
     </n-flex>
 
+    <!-- 窄屏/手机端顶部紧凑进度条 -->
+    <n-progress
+      v-if="isCompact"
+      type="line"
+      :percentage="progressPercent"
+      :show-indicator="false"
+      :height="5"
+    />
+
     <n-grid
       :cols="'1 m:12'"
       :breakpoints="gridBreakpoints"
       :x-gap="18"
-      :y-gap="16"
+      :y-gap="14"
       responsive="screen"
       item-responsive
     >
-      <!-- 左侧主答题区 -->
-      <n-gi :span="'1 m:8'">
-        <n-flex vertical :size="14">
-          <n-card size="medium">
-            <n-flex vertical :size="16">
+      <n-gi :span="'1 m:8'" style="min-width: 0">
+        <n-flex vertical :size="12" style="min-width: 0">
+          <n-card :size="isMobile ? 'small' : 'medium'" style="box-sizing: border-box">
+            <n-flex vertical :size="14" style="min-width: 0">
               <n-space align="center" :size="8">
                 <n-tag size="small" round :bordered="false" :type="questionTypeTag.type">
                   {{ questionTypeTag.label }}
@@ -273,7 +287,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   :bordered="false"
                   :type="record?.correct ? 'success' : 'error'"
                 >
-                  {{ record?.correct ? '回答正确 🎉' : '回答错误' }}
+                  {{ record?.correct ? '答对' : '答错' }}
                 </n-tag>
                 <n-tag
                   v-if="record?.autoDeleted"
@@ -282,46 +296,54 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   :bordered="false"
                   type="success"
                 >
-                  已自动移出错题本
+                  已移出错题本
                 </n-tag>
               </n-space>
 
               <n-text
-                style="
-                  font-size: 16px;
-                  line-height: 1.8;
-                  white-space: pre-wrap;
-                  word-break: break-word;
-                "
+                :style="{
+                  fontSize: isMobile ? '15px' : '16px',
+                  lineHeight: '1.75',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                }"
               >
                 {{ question.question_text }}
               </n-text>
 
-              <!-- 纯 Naive UI 选项卡片组 -->
-              <n-flex vertical :size="10">
+              <n-flex vertical :size="8" style="min-width: 0">
                 <n-card
                   v-for="[key, text] in sortedOptions"
                   :key="key"
                   size="small"
                   :hoverable="!showAnswer"
-                  :style="{ cursor: showAnswer ? 'default' : 'pointer' }"
+                  :style="{
+                    boxSizing: 'border-box',
+                    cursor: showAnswer ? 'default' : 'pointer',
+                  }"
                   :theme-overrides="optionCardOverrides(state.darkMode, optionStatus(key))"
                   @click="pickOption(key)"
                 >
-                  <n-flex align="flex-start" justify="space-between" :wrap="false" :size="12">
-                    <n-flex align="flex-start" :wrap="false" :size="12" style="flex: 1">
+                  <n-flex align="flex-start" justify="space-between" :wrap="false" :size="10">
+                    <n-flex
+                      align="flex-start"
+                      :wrap="false"
+                      :size="10"
+                      style="flex: 1; min-width: 0"
+                    >
                       <n-tag
                         round
                         size="small"
                         :type="optionBadgeType(key)"
                         :bordered="optionStatus(key) === 'default'"
-                        style="min-width: 26px; justify-content: center; font-weight: 600"
+                        style="min-width: 24px; justify-content: center; font-weight: 600; flex-shrink: 0"
                       >
                         {{ key }}
                       </n-tag>
                       <n-text
                         style="
                           flex: 1;
+                          min-width: 0;
                           font-size: 14px;
                           line-height: 1.65;
                           word-break: break-word;
@@ -333,14 +355,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
                     <n-icon
                       v-if="showAnswer && optionStatus(key) === 'correct'"
-                      :size="18"
+                      :size="17"
+                      style="flex-shrink: 0"
                       :color="state.darkMode ? '#5BB381' : '#3D8B62'"
                     >
                       <Check :stroke-width="2.4" />
                     </n-icon>
                     <n-icon
                       v-else-if="showAnswer && optionStatus(key) === 'wrong'"
-                      :size="18"
+                      :size="17"
+                      style="flex-shrink: 0"
                       :color="state.darkMode ? '#E06C5A' : '#C94A38'"
                     >
                       <X :stroke-width="2.4" />
@@ -349,17 +373,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 </n-card>
               </n-flex>
 
-              <!-- 答案反馈提示条 -->
               <n-alert
                 v-if="showAnswer && resolvedCorrectAnswer"
                 :type="isQuick ? 'warning' : record?.correct ? 'success' : 'error'"
                 :bordered="false"
               >
                 <template v-if="isQuick">
-                  标准答案：<strong>{{ resolvedCorrectAnswer }}</strong>
+                  正确答案：<strong>{{ resolvedCorrectAnswer }}</strong>
                 </template>
                 <template v-else>
-                  你的选择：<strong>{{ activeSelections.join('') }}</strong> · 标准答案：<strong
+                  你的答案：<strong>{{ activeSelections.join('') }}</strong> · 正确答案：<strong
                     >{{ resolvedCorrectAnswer }}</strong
                   >
                 </template>
@@ -367,46 +390,52 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             </n-flex>
           </n-card>
 
-          <!-- 操作控制栏 -->
-          <n-card size="small">
-            <n-flex align="center" justify="space-between" :size="10">
+          <n-card
+            size="small"
+            :style="
+              isMobile
+                ? 'box-sizing: border-box; position: sticky; bottom: 8px; z-index: 15'
+                : 'box-sizing: border-box'
+            "
+          >
+            <n-flex align="center" justify="space-between" :wrap="false" :size="8">
               <n-button
                 secondary
-                size="large"
+                :size="isMobile ? 'medium' : 'large'"
                 :disabled="state.index === 0"
                 @click="prevQuestion"
               >
                 <template #icon>
                   <n-icon :size="16"><ChevronLeft :stroke-width="2" /></n-icon>
                 </template>
-                上一题
+                <span v-if="!isMobile">上一题</span>
               </n-button>
 
               <n-button
                 v-if="!isQuick && !showAnswer"
                 type="primary"
-                size="large"
+                :size="isMobile ? 'medium' : 'large'"
                 strong
                 style="flex: 1; max-width: 320px"
                 :loading="state.submittingAnswer"
                 :disabled="!state.draftSelections.length"
                 @click="handleSubmit"
               >
-                提交答案（{{ shortcuts.submit }}）
+                提交答案
               </n-button>
               <n-button
                 v-else
                 type="primary"
-                size="large"
+                :size="isMobile ? 'medium' : 'large'"
                 strong
                 style="flex: 1; max-width: 320px"
                 @click="primaryAction"
               >
-                {{ isLastQuestion ? '查看本轮总结 🎉' : `下一题（${shortcuts.submit}）` }}
+                {{ isLastQuestion ? '查看总结' : '下一题' }}
               </n-button>
 
-              <n-button secondary size="large" @click="goNext">
-                {{ isLastQuestion ? '总结' : '下一题' }}
+              <n-button secondary :size="isMobile ? 'medium' : 'large'" @click="goNext">
+                <span v-if="!isMobile">{{ isLastQuestion ? '总结' : '下一题' }}</span>
                 <template #icon>
                   <n-icon :size="16"><ChevronRight :stroke-width="2" /></n-icon>
                 </template>
@@ -416,20 +445,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </n-flex>
       </n-gi>
 
-      <!-- 右侧：进度统计与四态答题卡 -->
-      <n-gi :span="'1 m:4'">
+      <!-- 宽屏右侧边栏（窄屏与手机端收纳进顶部「答题卡」抽屉，保持页面清爽不冗长） -->
+      <n-gi v-if="!isCompact" :span="'1 m:4'" style="min-width: 0">
         <n-flex vertical :size="14">
           <n-card size="small">
             <n-flex vertical :size="12">
               <n-flex align="baseline" justify="space-between">
-                <n-text strong>本轮进度</n-text>
+                <n-text strong>本次进度</n-text>
                 <n-text depth="3" style="font-size: 12px">{{ progressPercent }}%</n-text>
               </n-flex>
               <n-progress
                 type="line"
                 :percentage="progressPercent"
                 :show-indicator="false"
-                :height="8"
+                :height="7"
               />
 
               <n-grid v-if="!isQuick" :cols="2" :x-gap="12">
@@ -438,7 +467,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 </n-gi>
                 <n-gi>
                   <n-statistic
-                    label="当前正确率"
+                    label="正确率"
                     :value="state.results.answered ? `${accuracy}%` : '—'"
                   />
                 </n-gi>
@@ -449,7 +478,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <n-card size="small">
             <n-flex vertical :size="10">
               <n-flex align="center" justify="space-between">
-                <n-text strong>题号导航</n-text>
+                <n-text strong>答题卡</n-text>
                 <n-space :size="6">
                   <n-tag size="tiny" :bordered="false" type="success">对</n-tag>
                   <n-tag size="tiny" :bordered="false" type="error">错</n-tag>
@@ -463,7 +492,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   size="small"
                   :min="1"
                   :max="totalQuestions"
-                  placeholder="输入题号"
+                  placeholder="题号"
                   style="flex: 1"
                   @keyup.enter="doJump"
                 />
@@ -493,15 +522,36 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </n-gi>
     </n-grid>
 
-    <!-- 窄屏/快捷抽屉答题卡 -->
-    <n-drawer v-model:show="paletteDrawer" :width="320" placement="right">
-      <n-drawer-content title="答题卡快速跳题" closable>
+    <n-drawer v-model:show="paletteDrawer" :width="drawerWidth" placement="right">
+      <n-drawer-content title="答题卡" closable>
         <n-flex vertical :size="12">
-          <n-space :size="8">
-            <n-tag size="small" :bordered="false" type="primary">当前题</n-tag>
-            <n-tag size="small" :bordered="false" type="success">已答对</n-tag>
-            <n-tag size="small" :bordered="false" type="error">已答错</n-tag>
+          <n-grid v-if="!isQuick" :cols="2" :x-gap="10">
+            <n-gi>
+              <n-statistic label="已作答" :value="`${state.results.answered} / ${totalQuestions}`" />
+            </n-gi>
+            <n-gi>
+              <n-statistic label="正确率" :value="state.results.answered ? `${accuracy}%` : '—'" />
+            </n-gi>
+          </n-grid>
+
+          <n-space :size="6">
+            <n-tag size="small" :bordered="false" type="primary">当前</n-tag>
+            <n-tag size="small" :bordered="false" type="success">答对</n-tag>
+            <n-tag size="small" :bordered="false" type="error">答错</n-tag>
           </n-space>
+
+          <n-input-group>
+            <n-input-number
+              v-model:value="jumpInput"
+              size="small"
+              :min="1"
+              :max="totalQuestions"
+              placeholder="输入题号"
+              style="flex: 1"
+              @keyup.enter="doJump"
+            />
+            <n-button size="small" type="primary" secondary @click="doJump">跳转</n-button>
+          </n-input-group>
 
           <n-grid :cols="5" :x-gap="8" :y-gap="8">
             <n-gi v-for="(item, idx) in state.questions" :key="item.quiz_question_id">

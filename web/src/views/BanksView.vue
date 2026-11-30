@@ -42,7 +42,7 @@ async function remove(course) {
   busy.value = course.key
   try {
     await api.deleteCourse({ user_id: state.userId, course: course.key })
-    message.success(`已删除题库「${course.name}」`)
+    message.success('已删除')
     await refreshCourses()
   } catch (err) {
     message.error(err.message)
@@ -53,10 +53,10 @@ async function remove(course) {
 </script>
 
 <template>
-  <n-flex vertical :size="16">
+  <n-flex vertical :size="14" style="min-width: 0">
     <n-page-header
-      title="自定义题库管理"
-      :subtitle="`当前账号共拥有 ${banks.length} 个私有自定义题库（与其他账号隔离保存）`"
+      title="自定义题库"
+      :subtitle="`共 ${banks.length} 个`"
       @back="goBack"
     >
       <template #extra>
@@ -64,20 +64,20 @@ async function remove(course) {
           <template #icon>
             <n-icon :size="15"><Plus :stroke-width="2" /></n-icon>
           </template>
-          导入新题库
+          新建 / 导入
         </n-button>
       </template>
     </n-page-header>
 
-    <n-card size="medium">
-      <n-empty v-if="!banks.length" description="还没有创建自定义题库喵">
+    <n-card size="medium" style="box-sizing: border-box">
+      <n-empty v-if="!banks.length" description="还没有自定义题库">
         <template #extra>
           <n-flex vertical align="center" :size="10">
             <n-text depth="3" style="font-size: 13px">
-              可复制提示词让 AI 根据讲义自动生成选择题 JSON，粘贴即可导入并随时可视化编辑
+              可在「导入题库」中粘贴 JSON，或复制提示词让 AI 生成后导入
             </n-text>
             <n-button type="primary" secondary size="small" @click="setView('import')">
-              去导入第一个题库
+              去导入题库
             </n-button>
           </n-flex>
         </template>
@@ -119,7 +119,7 @@ async function remove(course) {
               </n-button>
 
               <n-popconfirm
-                positive-text="确认删除"
+                positive-text="删除"
                 negative-text="取消"
                 @positive-click="remove(course)"
               >
@@ -136,7 +136,7 @@ async function remove(course) {
                     删除
                   </n-button>
                 </template>
-                确定删除自定义题库「{{ course.name }}」吗？关联错题本会自动备份归档。
+                删除题库「{{ course.name }}」？关联错题记录会同步备份归档。
               </n-popconfirm>
             </n-space>
           </template>
