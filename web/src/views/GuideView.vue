@@ -1,65 +1,84 @@
+<script setup>
+import {
+  NCard,
+  NFlex,
+  NLi,
+  NPageHeader,
+  NTag,
+  NText,
+  NUl,
+} from 'naive-ui'
+import { goBack } from '../stores/app'
+</script>
+
 <template>
-  <div>
-    <n-card size="small" style="margin-bottom: 12px">
-      <div class="guide-title">快速开始</div>
-      <ul class="guide-list">
-        <li>打开程序会自动拉起浏览器；不需要装任何环境，题库已经打包在程序里。</li>
-        <li>第一次输入一个用户 ID 就建好本地账号，之后自动记住。</li>
-        <li>选课程 → 选模式 → 选章节 → 开始。</li>
-      </ul>
+  <n-flex vertical :size="16">
+    <n-page-header
+      title="使用指南"
+      subtitle="三分钟上手喵喵学习小助手 v4.3"
+      @back="goBack"
+    />
+
+    <n-card title="🐾 快速开始" size="medium">
+      <n-ul>
+        <n-li>
+          启动单文件程序后会自动打开默认浏览器，内置毛概与多套习概完整章节题库，无需配置任何外部环境。
+        </n-li>
+        <n-li>
+          首次使用输入专属学习代号（User ID）即自动建档；右上角太阳/月亮按钮支持一键切换<strong>暖阳浅色</strong>与<strong>夜猫护眼深色模式</strong>。
+        </n-li>
+        <n-li>
+          标准动线：<strong>选课程题库 → 选学习模式 → 勾选导论/章节 → 开始刷题</strong>。
+        </n-li>
+      </n-ul>
     </n-card>
 
-    <n-card size="small" style="margin-bottom: 12px">
-      <div class="guide-title">三种模式</div>
-      <ul class="guide-list">
-        <li><strong>速刷模式</strong>：直接看题和答案，适合考前快速过一遍。</li>
-        <li><strong>答题模式</strong>：认真作答，统计和错题自动记录，答错的题进对应课程的错题本。</li>
-        <li><strong>错题回顾</strong>：只刷错题；可以开启「答对后自动移出错题本」。</li>
-      </ul>
+    <n-card title="📚 三种学习模式" size="medium">
+      <n-ul>
+        <n-li>
+          <n-tag size="small" round :bordered="false" type="warning">速刷模式</n-tag>
+          题干与标准答案同屏展示，适合首轮浏览与考前一小时极速过题。
+        </n-li>
+        <n-li style="margin-top: 8px">
+          <n-tag size="small" round :bordered="false" type="primary">答题模式</n-tag>
+          闭卷自测，服务端判分并实时沉淀错题本；中途离开自动保存书签进度，切回上一题保留作答快照。
+        </n-li>
+        <n-li style="margin-top: 8px">
+          <n-tag size="small" round :bordered="false" type="error">错题回顾</n-tag>
+          按课程独立整理错题，支持开启「答对后自动移出错题本」，逐个击破薄弱考点。
+        </n-li>
+      </n-ul>
     </n-card>
 
-    <n-card size="small" style="margin-bottom: 12px">
-      <div class="guide-title">键盘操作</div>
-      <ul class="guide-list">
-        <li><strong>A</strong> / <strong>B</strong> / <strong>C</strong> / <strong>D</strong> / <strong>E</strong> 选择或取消选项。</li>
-        <li><strong>Enter</strong> 提交当前题；答案出来后按一次进入下一题。</li>
-        <li><strong>←</strong> 上一题，<strong>→</strong> 下一题，<strong>Esc</strong> 结束本轮。</li>
-        <li>正在输入框里打字时快捷键不生效；按键可以在「快捷键」页面改。</li>
-      </ul>
+    <n-card title="⌨️ 全键盘刷题流" size="medium">
+      <n-ul>
+        <n-li>
+          按 <n-text code>A</n-text> / <n-text code>B</n-text> / <n-text code>C</n-text> /
+          <n-text code>D</n-text> / <n-text code>E</n-text> 直接选中或取消对应选项。
+        </n-li>
+        <n-li>
+          按 <n-text code>Enter</n-text> 提交当前答案；判分揭晓后再按一次直接进入下一题。
+        </n-li>
+        <n-li>
+          按 <n-text code>←</n-text> / <n-text code>→</n-text> 前后翻题，按
+          <n-text code>Esc</n-text> 安全结束练习；所有键位均可在「快捷键」页自定义。
+        </n-li>
+      </n-ul>
     </n-card>
 
-    <n-card size="small">
-      <div class="guide-title">题库与数据</div>
-      <ul class="guide-list">
-        <li>内置题库随程序发布；自定义题库可以手动编辑，或粘贴 JSON 导入。</li>
-        <li>想用 AI 出题：在「导入题库」页复制提示词，发给任意 AI，再把返回的 JSON 粘回来。</li>
-        <li>所有数据保存在程序目录的 <code>user_data/</code> 下，换电脑时整个目录拷过去即可。</li>
-        <li>分享程序给别人时，不要把自己的 <code>user_data/</code> 一起打包。</li>
-      </ul>
+    <n-card title="💾 题库定制与本地数据" size="medium">
+      <n-ul>
+        <n-li>
+          在「导入题库」页一键复制标准提示词，配合学习资料发给任意 AI 网页端，将生成的 JSON 粘贴即可导入。
+        </n-li>
+        <n-li>
+          多账号在局域网共用同一台电脑服务时，各自的自定义题库、错题本与统计数据均严格按账号隔离在
+          <n-text code>user_data/&lt;用户ID&gt;/</n-text> 下。
+        </n-li>
+        <n-li>
+          换电脑时只需将同目录的 <n-text code>user_data/</n-text> 文件夹整体复制过去即可完整迁移；分享程序给同学时请勿打包自己的 <n-text code>user_data/</n-text>。
+        </n-li>
+      </n-ul>
     </n-card>
-  </div>
+  </n-flex>
 </template>
-
-<style scoped>
-.guide-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.guide-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 13px;
-  line-height: 1.85;
-  color: #374151;
-}
-
-.guide-list code {
-  background: #f1f4f9;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-</style>

@@ -1,15 +1,34 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { useMessage } from 'naive-ui'
-import { Copy, CopyCheck } from 'lucide-vue-next'
+import {
+  NButton,
+  NCard,
+  NCode,
+  NCollapse,
+  NCollapseItem,
+  NFlex,
+  NForm,
+  NFormItem,
+  NGi,
+  NGrid,
+  NIcon,
+  NInput,
+  NPageHeader,
+  NRadioButton,
+  NRadioGroup,
+  NSelect,
+  NText,
+  useMessage,
+} from 'naive-ui'
+import { Copy, CopyCheck, Upload } from 'lucide-vue-next'
 import { api } from '../api'
-import { customCourseList, refreshCourses, state } from '../stores/app'
+import { customCourseList, goBack, refreshCourses, setView, state } from '../stores/app'
 import { DEFAULT_PROMPT } from '../prompt'
 
 const message = useMessage()
 const copied = ref(false)
-const showPrompt = ref(false)
 const submitting = ref(false)
+const gridBreakpoints = { xs: 0, s: 560 }
 
 const custom = computed(() => customCourseList())
 
@@ -19,7 +38,7 @@ const form = reactive({
   course_name: '',
   course_key: '',
   chapter_key: '',
-  chapter_name: '新章节',
+  chapter_name: '第一单元',
   json_text: '',
 })
 
@@ -27,17 +46,22 @@ async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(DEFAULT_PROMPT)
     copied.value = true
-    message.success('提示词已复制')
-    setTimeout(() => (copied.value = false), 2000)
+    message.success('AI 出题提示词已复制到剪贴板')
+    setTimeout(() => {
+      copied.value = false
+    }, 2000)
   } catch {
-    message.warning('复制失败，请手动选中文本')
-    showPrompt.value = true
+    message.warning('自动复制受限，请展开下方提示词全文手动复制')
   }
 }
 
 async function submit() {
   if (!form.json_text.trim()) {
-    message.warning('先粘贴题库 JSON')
+    message.warning('请先粘贴需要导入的题库 JSON 内容')
+    return
+  }
+  if (form.target_mode === 'existing' && !form.target_course) {
+    message.warning('请先选择一个已有的自定义题库')
     return
   }
   submitting.value = true
@@ -52,10 +76,13 @@ async function submit() {
       chapter_name: form.chapter_name,
       json_text: form.json_text,
     })
-    message.success(`已导入 ${data.questions || 0} 题`)
+    message.success(`导入成功！共写入 ${data.questions || 0} 道题目 🎉`)
     form.json_text = ''
     await refreshCourses()
-    state.selectedCourse = data.course?.course_key || state.selectedCourse
+    if (data.course?.course_key) {
+      state.selectedCourse = data.course.course_key
+    }
+    setView('banks', { push: false })
   } catch (err) {
     message.error(err.message)
   } finally {
@@ -65,118 +92,137 @@ async function submit() {
 </script>
 
 <template>
-  <div>
-    <n-card size="small" style="margin-bottom: 14px">
-      <div class="prompt-head">
-        <div>
-          <div class="block-title">用 AI 生成题库</div>
-          <div class="block-sub">
-            复制提示词，连同学习材料发给任意 AI，把返回的 JSON 粘贴到下面导入。
-          </div>
-        </div>
-        <n-button size="small" :type="copied ? 'success' : 'primary'" ghost @click="copyPrompt">
-          <template #icon>
-            <CopyCheck v-if="copied" :size="14" :stroke-width="1.8" />
-            <Copy v-else :size="14" :stroke-width="1.8" />
-          </template>
-          {{ copied ? '已复制' : '复制提示词' }}
-        </n-button>
-      </div>
-      <n-button text size="tiny" type="primary" style="margin-top: 8px" @click="showPrompt = !showPrompt">
-        {{ showPrompt ? '收起提示词' : '查看提示词全文' }}
-      </n-button>
-      <pre v-if="showPrompt" class="prompt-box">{{ DEFAULT_PROMPT }}</pre>
+  <n-flex vertical :size="16">
+    <n-page-header
+      title="导入自定义题库"
+      subtitle="复制提示词交给任意 AI 生成 JSON，粘贴即可一键建库"
+      @back="goBack"
+    />
+
+    <n-card size="medium">
+      <n-flex vertical :size="12">
+        <n-flex align="center" justify="space-between" :wrap="true" :size="12">
+          <n-flex vertical :size="2">
+            <n-text strong>第一步 · 复制外部 AI 出题提示词</n-text>
+            <n-text depth="3" style="font-size: 12px">
+              把提示词连同复习讲义发给 Gemini / ChatGPT / DeepSeek 等网页端，将生成的 JSON 粘贴到下方
+            </n-text>
+          </n-flex>
+          <n-button
+            size="small"
+            :type="copied ? 'success' : 'primary'"
+            secondary
+            @click="copyPrompt"
+          >
+            <template #icon>
+              <n-icon :size="15">
+                <CopyCheck v-if="copied" :stroke-width="2" />
+                <Copy v-else :stroke-width="2" />
+              </n-icon>
+            </template>
+            {{ copied ? '已复制提示词' : '一键复制提示词' }}
+          </n-button>
+        </n-flex>
+
+        <n-collapse>
+          <n-collapse-item title="展开查看提示词全文" name="prompt">
+            <n-card size="small" embedded>
+              <n-code :code="DEFAULT_PROMPT" word-wrap />
+            </n-card>
+          </n-collapse-item>
+        </n-collapse>
+      </n-flex>
     </n-card>
 
-    <n-card size="small">
-      <div class="block-title">粘贴 JSON 导入题库</div>
-      <div class="block-sub">字段：question_number、question_type、question_text、options、correct_answer。</div>
+    <n-card size="medium">
+      <n-form label-placement="top" :show-require-mark="false">
+        <n-form-item label="导入目标位置">
+          <n-radio-group v-model:value="form.target_mode">
+            <n-radio-button value="new">创建全新题库</n-radio-button>
+            <n-radio-button value="existing" :disabled="!custom.length">
+              追加到已有自定义题库
+            </n-radio-button>
+          </n-radio-group>
+        </n-form-item>
 
-      <n-radio-group v-model:value="form.target_mode" size="small" style="margin: 12px 0">
-        <n-radio-button value="new">新建题库</n-radio-button>
-        <n-radio-button value="existing" :disabled="!custom.length">导入到已有题库</n-radio-button>
-      </n-radio-group>
+        <n-form-item v-if="form.target_mode === 'existing'" label="选择已有自定义题库">
+          <n-select
+            v-model:value="form.target_course"
+            :options="custom.map((c) => ({ label: `${c.name}（${c.question_count} 题）`, value: c.key }))"
+            placeholder="请选择要追加章节的题库"
+          />
+        </n-form-item>
 
-      <template v-if="form.target_mode === 'existing'">
-        <n-select
-          v-model:value="form.target_course"
-          :options="custom.map((c) => ({ label: c.name, value: c.key }))"
-          placeholder="选择自定义题库"
-          size="small"
-        />
-      </template>
-      <template v-else>
-        <div class="form-grid">
-          <n-input v-model:value="form.course_name" placeholder="题库名称，例如 马原期末" size="small" />
-          <n-input v-model:value="form.course_key" placeholder="题库标识（可留空）" size="small" />
-        </div>
-      </template>
+        <n-grid
+          v-else
+          :cols="'1 s:2'"
+          :breakpoints="gridBreakpoints"
+          :x-gap="12"
+          responsive="screen"
+          item-responsive
+        >
+          <n-gi>
+            <n-form-item label="题库展示名称">
+              <n-input v-model:value="form.course_name" placeholder="例如：2026 马原期末重点" />
+            </n-form-item>
+          </n-gi>
+          <n-gi>
+            <n-form-item label="自定义英文标识（选填，留空自动生成）">
+              <n-input v-model:value="form.course_key" placeholder="例如：mayuan_2026" />
+            </n-form-item>
+          </n-gi>
+        </n-grid>
 
-      <div class="form-grid" style="margin-top: 8px">
-        <n-input v-model:value="form.chapter_key" placeholder="章节号（可留空自动新章节）" size="small" />
-        <n-input v-model:value="form.chapter_name" placeholder="章节名，例如 新章节" size="small" />
-      </div>
+        <n-grid
+          :cols="'1 s:2'"
+          :breakpoints="gridBreakpoints"
+          :x-gap="12"
+          responsive="screen"
+          item-responsive
+        >
+          <n-gi>
+            <n-form-item label="章节名称">
+              <n-input v-model:value="form.chapter_name" placeholder="例如：第一章 唯物论" />
+            </n-form-item>
+          </n-gi>
+          <n-gi>
+            <n-form-item label="指定章节序号（选填，留空自动顺延）">
+              <n-input v-model:value="form.chapter_key" placeholder="留空自动分配新章节" />
+            </n-form-item>
+          </n-gi>
+        </n-grid>
 
-      <n-input
-        v-model:value="form.json_text"
-        type="textarea"
-        :rows="10"
-        placeholder='[
+        <n-form-item label="题库 JSON 内容（支持标准数组或代码块包裹）">
+          <n-input
+            v-model:value="form.json_text"
+            type="textarea"
+            :rows="10"
+            placeholder='[
   {
-    "question_number": "AI-001",
+    "question_number": "1",
     "question_type": "单选题",
-    "question_text": "题干",
-    "options": {"A": "选项A", "B": "选项B"},
+    "question_text": "题干内容",
+    "options": { "A": "选项A", "B": "选项B", "C": "选项C", "D": "选项D" },
     "correct_answer": "A"
   }
 ]'
-        class="json-input"
-        style="margin-top: 10px"
-      />
+          />
+        </n-form-item>
 
-      <n-button type="primary" block size="large" style="margin-top: 12px" :loading="submitting" @click="submit">
-        导入题库
-      </n-button>
+        <n-button
+          type="primary"
+          size="large"
+          block
+          strong
+          :loading="submitting"
+          @click="submit"
+        >
+          <template #icon>
+            <n-icon :size="17"><Upload :stroke-width="2" /></n-icon>
+          </template>
+          解析并导入题库
+        </n-button>
+      </n-form>
     </n-card>
-  </div>
+  </n-flex>
 </template>
-
-<style scoped>
-.block-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.block-sub {
-  font-size: 12px;
-  color: var(--faint);
-  line-height: 1.6;
-  margin-top: 3px;
-}
-
-.prompt-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.json-input :deep(textarea) {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-@media (max-width: 480px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

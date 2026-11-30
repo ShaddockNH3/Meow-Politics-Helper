@@ -1,11 +1,31 @@
 <script setup>
 import { computed } from 'vue'
-import { useMessage } from 'naive-ui'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NCheckbox,
+  NCheckboxGroup,
+  NFlex,
+  NGi,
+  NGrid,
+  NIcon,
+  NPageHeader,
+  NRadioButton,
+  NRadioGroup,
+  NSwitch,
+  NTag,
+  NText,
+  useMessage,
+} from 'naive-ui'
+import { PawPrint, Sparkles } from 'lucide-vue-next'
 import {
   chapters,
   currentCourse,
+  goBack,
   modeInfo,
   selectAllChapters,
+  setView,
   startMode,
   state,
   toggleAutoDelete,
@@ -13,50 +33,62 @@ import {
 
 const message = useMessage()
 const course = computed(() => currentCourse.value)
-const gridBreakpoints = { xs: 0, s: 481, m: 769, l: 1025, xl: 1281, '2xl': 1537 }
+const gridBreakpoints = { xs: 0, s: 480, m: 760, l: 1024 }
+
 const allSelected = computed(
   () => chapters.value.length > 0 && state.selectedChapters.length === chapters.value.length,
 )
-const canStart = computed(
-  () => state.mode === 'incorrectReview' || state.selectedChapters.length > 0,
-)
+const canStart = computed(() => {
+  if (!course.value) return false
+  if (state.mode === 'incorrectReview') return true
+  return state.selectedChapters.length > 0
+})
 
 async function start() {
   try {
     await startMode()
   } catch (err) {
-    message.error(err.message)
+    message.warning(err.message)
   }
 }
 </script>
 
 <template>
-  <div>
-    <div class="setup-head">
-      <div>
-        <h2 class="setup-title">{{ modeInfo?.name }}</h2>
-        <p class="setup-sub">
+  <n-flex vertical :size="16">
+    <n-page-header :title="modeInfo?.name || '开始练习'" @back="goBack">
+      <template #subtitle>
+        <n-text depth="3">
           {{ course?.name || '未选择题库' }}
-          <span v-if="course"> · {{ course.question_count }} 题</span>
-        </p>
-      </div>
-      <n-button quaternary size="small" @click="state.view = 'home'">换课程</n-button>
-    </div>
+          <template v-if="course"> · 共 {{ course.question_count }} 题</template>
+        </n-text>
+      </template>
+      <template #extra>
+        <n-button size="small" secondary @click="setView('home', { push: false })">
+          更换题库
+        </n-button>
+      </template>
+    </n-page-header>
 
-    <n-card size="small" style="margin-bottom: 14px">
-      <div v-if="state.mode !== 'incorrectReview'">
-        <div class="setup-row-head">
-          <span class="section-title" style="margin: 0">选择章节</span>
-          <n-button text size="tiny" type="primary" @click="selectAllChapters">
-            {{ allSelected ? '取消全选' : '全选' }}
+    <n-card v-if="state.mode !== 'incorrectReview'" size="medium">
+      <n-flex vertical :size="12">
+        <n-flex align="center" justify="space-between">
+          <n-flex align="center" :size="8">
+            <n-text strong>选择练习章节</n-text>
+            <n-tag size="tiny" round :bordered="false" type="primary">
+              已选 {{ state.selectedChapters.length }} / {{ chapters.length }}
+            </n-tag>
+          </n-flex>
+          <n-button size="tiny" secondary type="primary" @click="selectAllChapters">
+            {{ allSelected ? '取消全选' : '全选全部章节' }}
           </n-button>
-        </div>
+        </n-flex>
+
         <n-checkbox-group v-model:value="state.selectedChapters">
           <n-grid
             :cols="'2 s:3 m:4'"
             :breakpoints="gridBreakpoints"
-            :x-gap="8"
-            :y-gap="8"
+            :x-gap="10"
+            :y-gap="12"
             responsive="screen"
             item-responsive
           >
@@ -65,80 +97,69 @@ async function start() {
             </n-gi>
           </n-grid>
         </n-checkbox-group>
-      </div>
-
-      <div v-else>
-        <p class="section-title" style="margin: 0 0 8px">错题范围</p>
-        <p class="empty-hint" style="margin: 0">
-          错题本按课程单独保存，本次回顾「{{ course?.name }}」的全部错题，顺序随机。
-        </p>
-      </div>
+      </n-flex>
     </n-card>
 
-    <n-card v-if="state.mode !== 'incorrectReview'" size="small" style="margin-bottom: 14px">
-      <p class="section-title" style="margin: 0 0 8px">题目顺序</p>
-      <n-radio-group v-model:value="state.order" size="small">
-        <n-radio-button value="sequential">正序</n-radio-button>
-        <n-radio-button value="random">随机</n-radio-button>
-      </n-radio-group>
+    <n-card v-else size="medium">
+      <n-flex vertical :size="12">
+        <n-flex align="center" :size="8">
+          <n-icon :size="18" :color="state.darkMode ? '#F09252' : '#D97736'">
+            <PawPrint :stroke-width="2" />
+          </n-icon>
+          <n-text strong>错题本范围说明</n-text>
+        </n-flex>
+
+        <n-alert
+          :type="course?.incorrect_count > 0 ? 'info' : 'success'"
+          :bordered="false"
+        >
+          <template v-if="course?.incorrect_count > 0">
+            「{{ course?.name }}」当前共有 <strong>{{ course.incorrect_count }}</strong> 道错题，本轮将以随机乱序方式逐题抽查。
+          </template>
+          <template v-else>
+            太棒啦！「{{ course?.name }}」目前没有待复习的错题喵 🎉
+          </template>
+        </n-alert>
+
+        <n-flex align="center" justify="space-between" :size="12" style="padding-top: 4px">
+          <n-flex vertical :size="2">
+            <n-text strong>答对后自动移出错题本</n-text>
+            <n-text depth="3" style="font-size: 12px">
+              开启后，回顾时一次答对的题目会自动从错题本归档移除
+            </n-text>
+          </n-flex>
+          <n-switch :value="state.autoDeleteIncorrect" @update:value="toggleAutoDelete" />
+        </n-flex>
+      </n-flex>
     </n-card>
 
-    <n-card v-if="state.mode === 'incorrectReview'" size="small" style="margin-bottom: 14px">
-      <div class="switch-row">
-        <div>
-          <div class="switch-title">答对后自动移出错题本</div>
-          <div class="mode-desc">开启后，回顾中答对的题会从错题本里移除，只影响错题回顾。</div>
-        </div>
-        <n-switch :value="state.autoDeleteIncorrect" @update:value="toggleAutoDelete" />
-      </div>
+    <n-card v-if="state.mode !== 'incorrectReview'" size="medium">
+      <n-flex align="center" justify="space-between" :wrap="true" :size="12">
+        <n-flex vertical :size="2">
+          <n-text strong>出题顺序</n-text>
+          <n-text depth="3" style="font-size: 12px">
+            一刷建议按章节正序梳理脉络，考前自测推荐随机打乱防背位置
+          </n-text>
+        </n-flex>
+        <n-radio-group v-model:value="state.order" size="medium">
+          <n-radio-button value="sequential">章节正序</n-radio-button>
+          <n-radio-button value="random">随机乱序</n-radio-button>
+        </n-radio-group>
+      </n-flex>
     </n-card>
 
-    <div class="mobile-actions">
-      <n-button type="primary" size="large" block :disabled="!canStart" @click="start">
-        开始{{ modeInfo?.name }}
-      </n-button>
-    </div>
-  </div>
+    <n-button
+      type="primary"
+      size="large"
+      block
+      strong
+      :disabled="!canStart || (state.mode === 'incorrectReview' && !course?.incorrect_count)"
+      @click="start"
+    >
+      <template #icon>
+        <n-icon :size="18"><Sparkles :stroke-width="2" /></n-icon>
+      </template>
+      开始{{ modeInfo?.name }}
+    </n-button>
+  </n-flex>
 </template>
-
-<style scoped>
-.setup-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.setup-title {
-  font-size: 16px;
-  font-weight: 500;
-  margin: 0;
-  color: var(--text);
-}
-
-.setup-sub {
-  font-size: 12px;
-  color: var(--faint);
-  margin: 4px 0 0;
-}
-
-.setup-row-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.switch-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.switch-title {
-  font-size: 13px;
-  color: var(--text);
-}
-</style>

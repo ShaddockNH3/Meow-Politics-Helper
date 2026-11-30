@@ -1,6 +1,16 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useMessage } from 'naive-ui'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NFlex,
+  NGi,
+  NGrid,
+  NPageHeader,
+  NText,
+  useMessage,
+} from 'naive-ui'
 import {
   defaultShortcuts,
   loadShortcuts,
@@ -8,18 +18,19 @@ import {
   resetShortcuts,
   saveShortcuts,
 } from '../composables/useShortcuts'
-import { state } from '../stores/app'
+import { goBack, state } from '../stores/app'
 
 const message = useMessage()
 const shortcuts = ref(loadShortcuts(state.userId))
 const capturing = ref(null)
 const optionKeys = ['A', 'B', 'C', 'D', 'E']
+const gridBreakpoints = { xs: 0, s: 520 }
 
 const navItems = [
-  { key: 'submit', label: '提交 / 下一题' },
+  { key: 'submit', label: '提交答案 / 下一题' },
   { key: 'previous', label: '上一题' },
   { key: 'next', label: '下一题' },
-  { key: 'back', label: '结束 / 返回' },
+  { key: 'back', label: '结束并返回' },
 ]
 
 function startCapture(kind, key) {
@@ -45,12 +56,12 @@ function onKeydown(event) {
 
 function save() {
   saveShortcuts(state.userId, shortcuts.value)
-  message.success('快捷键已保存')
+  message.success('快捷键配置已保存')
 }
 
 function restore() {
   shortcuts.value = resetShortcuts(state.userId)
-  message.success('已恢复默认')
+  message.success('已恢复默认键位')
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
@@ -58,60 +69,78 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div>
-    <n-card size="small" style="margin-bottom: 12px">
-      <div class="sc-title">选项键</div>
-      <n-grid :cols="'2 s:3'" :x-gap="8" :y-gap="8">
+  <n-flex vertical :size="16">
+    <n-page-header
+      title="键盘快捷键设置"
+      subtitle="点击任意按键槽位后，直接敲击键盘即可改绑"
+      @back="goBack"
+    />
+
+    <n-alert :type="capturing ? 'warning' : 'info'" :bordered="false">
+      {{
+        capturing
+          ? '⌨️ 正在等待按键输入…请敲击你想绑定的新按键'
+          : '单手刷题推荐将选项改为 1/2/3/4 或 Q/W/E/R，提交保留 Enter 或 Space。'
+      }}
+    </n-alert>
+
+    <n-card title="选项快捷键" size="medium">
+      <n-grid
+        :cols="'2 s:3'"
+        :breakpoints="gridBreakpoints"
+        :x-gap="10"
+        :y-gap="10"
+        responsive="screen"
+        item-responsive
+      >
         <n-gi v-for="key in optionKeys" :key="key">
           <n-button
             block
-            :secondary="isCapturing('option', key)"
+            size="large"
+            :secondary="!isCapturing('option', key)"
             :type="isCapturing('option', key) ? 'primary' : 'default'"
             @click="startCapture('option', key)"
           >
-            <n-space justify="space-between" align="center" style="width: 100%">
-              <span>{{ key }} 选项</span>
+            <n-flex justify="space-between" align="center" style="width: 100%; gap: 12px">
+              <n-text>{{ key }} 选项</n-text>
               <n-text code>{{ shortcuts.options[key] }}</n-text>
-            </n-space>
+            </n-flex>
           </n-button>
         </n-gi>
       </n-grid>
     </n-card>
 
-    <n-card size="small" style="margin-bottom: 12px">
-      <div class="sc-title">导航键</div>
-      <n-grid :cols="'1 s:2'" :x-gap="8" :y-gap="8">
+    <n-card title="流程导航键" size="medium">
+      <n-grid
+        :cols="'1 s:2'"
+        :breakpoints="gridBreakpoints"
+        :x-gap="10"
+        :y-gap="10"
+        responsive="screen"
+        item-responsive
+      >
         <n-gi v-for="item in navItems" :key="item.key">
           <n-button
             block
-            :secondary="isCapturing('action', item.key)"
+            size="large"
+            :secondary="!isCapturing('action', item.key)"
             :type="isCapturing('action', item.key) ? 'primary' : 'default'"
             @click="startCapture('action', item.key)"
           >
-            <n-space justify="space-between" align="center" style="width: 100%">
-              <span>{{ item.label }}</span>
+            <n-flex justify="space-between" align="center" style="width: 100%; gap: 12px">
+              <n-text>{{ item.label }}</n-text>
               <n-text code>{{ shortcuts[item.key] }}</n-text>
-            </n-space>
+            </n-flex>
           </n-button>
         </n-gi>
       </n-grid>
-      <p class="empty-hint" style="margin: 10px 0 0">
-        {{ capturing ? '正在等待按键…按下想绑定的键' : '点一个格子，然后按下想要的键。' }}
-      </p>
     </n-card>
 
-    <div style="display: grid; gap: 8px">
-      <n-button type="primary" block @click="save">保存快捷键</n-button>
-      <n-button block quaternary @click="restore">恢复默认（{{ defaultShortcuts.submit }} / {{ defaultShortcuts.back }} 等）</n-button>
-    </div>
-  </div>
+    <n-flex justify="end" :size="10">
+      <n-button secondary size="large" @click="restore">
+        恢复默认（{{ defaultShortcuts.submit }} / {{ defaultShortcuts.back }}）
+      </n-button>
+      <n-button type="primary" size="large" strong @click="save">保存快捷键</n-button>
+    </n-flex>
+  </n-flex>
 </template>
-
-<style scoped>
-.sc-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  margin-bottom: 10px;
-}
-</style>

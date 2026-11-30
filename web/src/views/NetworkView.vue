@@ -1,8 +1,23 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useMessage } from 'naive-ui'
-import { Copy, RefreshCw } from 'lucide-vue-next'
-import { loadNetworkInfo, state } from '../stores/app'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NFlex,
+  NIcon,
+  NList,
+  NListItem,
+  NPageHeader,
+  NSpace,
+  NSpin,
+  NTag,
+  NText,
+  NThing,
+  useMessage,
+} from 'naive-ui'
+import { Copy, RefreshCw, Smartphone } from 'lucide-vue-next'
+import { goBack, loadNetworkInfo, state } from '../stores/app'
 
 const message = useMessage()
 const loading = ref(false)
@@ -21,9 +36,9 @@ async function load() {
 async function copy(text) {
   try {
     await navigator.clipboard.writeText(text)
-    message.success('已复制')
+    message.success('访问地址已复制')
   } catch {
-    message.warning('复制失败，请手动选中')
+    message.warning('复制受限，请长按或手动选中地址')
   }
 }
 
@@ -31,98 +46,93 @@ onMounted(load)
 </script>
 
 <template>
-  <div>
-    <div class="net-head">
-      <div>
-        <h2 class="net-title">手机访问</h2>
-        <p class="net-sub">手机和电脑连同一个 Wi-Fi 或热点，在手机浏览器打开下面任一地址。</p>
-      </div>
-      <n-button size="small" quaternary :loading="loading" @click="load">
-        <template #icon><RefreshCw :size="14" :stroke-width="1.8" /></template>
-        重新检测
-      </n-button>
-    </div>
+  <n-flex vertical :size="16">
+    <n-page-header
+      title="手机局域网访问"
+      subtitle="手机与电脑连接同一 Wi-Fi 或个人热点，即可直接在手机浏览器刷题"
+      @back="goBack"
+    >
+      <template #extra>
+        <n-button size="small" secondary :loading="loading" @click="load">
+          <template #icon>
+            <n-icon :size="14"><RefreshCw :stroke-width="2" /></n-icon>
+          </template>
+          重新检测网卡
+        </n-button>
+      </template>
+    </n-page-header>
 
-    <n-card v-if="state.networkInfo" size="small">
-      <n-list hoverable>
-        <n-list-item>
-          <n-thing title="本机地址">
-            <template #description>
-              <n-text code>{{ state.networkInfo.local_url }}</n-text>
+    <n-card v-if="state.networkInfo" size="medium">
+      <n-flex vertical :size="14">
+        <n-list hoverable>
+          <n-list-item>
+            <n-thing title="本机回环地址（仅当前电脑可用）">
+              <template #description>
+                <n-text code>{{ state.networkInfo.local_url }}</n-text>
+              </template>
+            </n-thing>
+            <template #suffix>
+              <n-button
+                size="small"
+                secondary
+                @click="copy(state.networkInfo.local_url)"
+              >
+                <template #icon>
+                  <n-icon :size="14"><Copy :stroke-width="2" /></n-icon>
+                </template>
+                复制
+              </n-button>
             </template>
-          </n-thing>
-          <template #suffix>
-            <n-button size="tiny" quaternary @click="copy(state.networkInfo.local_url)">
-              <template #icon><Copy :size="13" :stroke-width="1.8" /></template>
-            </n-button>
-          </template>
-        </n-list-item>
-        <n-list-item v-for="(item, index) in state.networkInfo.lan_urls" :key="item.url">
-          <n-thing :title="`网卡 ${index + 1}`">
-            <template #description>
-              <n-text code>{{ item.url }}</n-text>
-              <n-text depth="3" style="margin-left: 8px; font-size: 12px">{{ item.name }}</n-text>
+          </n-list-item>
+
+          <n-list-item
+            v-for="(item, index) in state.networkInfo.lan_urls"
+            :key="item.url"
+          >
+            <n-thing>
+              <template #header>
+                <n-space align="center" :size="8">
+                  <n-icon :size="15" :color="state.darkMode ? '#F09252' : '#D97736'">
+                    <Smartphone :stroke-width="2" />
+                  </n-icon>
+                  <n-text strong>局域网地址 {{ index + 1 }}</n-text>
+                  <n-tag size="tiny" round :bordered="false" type="info">{{ item.name }}</n-tag>
+                </n-space>
+              </template>
+              <template #description>
+                <n-text code>{{ item.url }}</n-text>
+              </template>
+            </n-thing>
+            <template #suffix>
+              <n-button size="small" secondary type="primary" @click="copy(item.url)">
+                <template #icon>
+                  <n-icon :size="14"><Copy :stroke-width="2" /></n-icon>
+                </template>
+                复制
+              </n-button>
             </template>
-          </n-thing>
-          <template #suffix>
-            <n-button size="tiny" quaternary @click="copy(item.url)">
-              <template #icon><Copy :size="13" :stroke-width="1.8" /></template>
-            </n-button>
-          </template>
-        </n-list-item>
-      </n-list>
-      <n-alert v-if="!state.networkInfo.lan_urls?.length" type="warning" :bordered="false" style="margin-top: 10px">
-        暂时没检测到可用的局域网 IPv4 地址，确认电脑已连 Wi-Fi、有线局域网或热点。
-      </n-alert>
-      <p class="empty-hint" style="margin-top: 12px">{{ state.networkInfo.hint }}</p>
+          </n-list-item>
+        </n-list>
+
+        <n-alert
+          v-if="!state.networkInfo.lan_urls?.length"
+          type="warning"
+          :bordered="false"
+        >
+          暂时没有检测到活跃的局域网 IPv4 地址，请确认电脑已接入 Wi-Fi、有线局域网或手机热点。
+        </n-alert>
+
+        <n-alert type="info" :bordered="false">
+          {{ state.networkInfo.hint }}
+        </n-alert>
+      </n-flex>
     </n-card>
-    <n-card v-else size="small">
-      <n-spin size="small" />
-      <span class="empty-hint" style="margin-left: 8px">正在检测网络…</span>
+
+    <n-card v-else size="medium">
+      <n-flex align="center" justify="center" :size="10" style="padding: 24px 0">
+        <n-spin size="small" />
+        <n-text depth="3">正在检测可用局域网地址…</n-text>
+      </n-flex>
     </n-card>
-  </div>
+  </n-flex>
 </template>
-
-<style scoped>
-.net-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.net-title {
-  font-size: 16px;
-  font-weight: 500;
-  margin: 0;
-  color: var(--text);
-}
-
-.net-sub {
-  font-size: 12px;
-  color: var(--faint);
-  margin: 4px 0 0;
-  line-height: 1.6;
-}
-
-.url-label {
-  flex: 0 0 68px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.url-text {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--primary);
-  word-break: break-all;
-}
-
-.url-text small {
-  display: block;
-  color: var(--faint);
-  margin-top: 2px;
-}
-</style>

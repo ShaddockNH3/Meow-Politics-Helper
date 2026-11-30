@@ -1,6 +1,20 @@
 <script setup>
 import { ref } from 'vue'
-import { login } from '../stores/app'
+import {
+  NAlert,
+  NButton,
+  NCard,
+  NFlex,
+  NForm,
+  NFormItem,
+  NH2,
+  NIcon,
+  NInput,
+  NTag,
+  NText,
+} from 'naive-ui'
+import { Cat, PawPrint, Sparkles } from 'lucide-vue-next'
+import { login, state } from '../stores/app'
 
 const id = ref('')
 const busy = ref(false)
@@ -20,65 +34,73 @@ async function submit() {
 </script>
 
 <template>
-  <div class="login-wrap">
-    <n-card class="login-card" :bordered="true">
-      <div class="login-head">
-        <div class="login-title">喵喵学习小助手</div>
-        <p class="login-sub">输入一个用户 ID 就能开始，练习记录只保存在这台电脑上。</p>
-      </div>
-      <n-input
-        v-model:value="id"
-        placeholder="例如 catLover123"
-        size="large"
-        :maxlength="50"
-        @keyup.enter="submit"
-      />
-      <n-alert v-if="error" type="error" :bordered="false" style="margin-top: 12px">
-        {{ error }}
-      </n-alert>
-      <n-button type="primary" size="large" block style="margin-top: 14px" :loading="busy" @click="submit">
-        进入
-      </n-button>
-      <p class="login-foot">字母、数字、下划线、短横线，1–50 位</p>
+  <n-flex justify="center" align="center" style="min-height: 72vh">
+    <n-card style="width: 100%; max-width: 420px" size="large">
+      <n-flex vertical :size="18">
+        <n-flex align="center" :size="14" :wrap="false">
+          <n-tag
+            round
+            :bordered="false"
+            type="primary"
+            style="width: 48px; height: 48px; justify-content: center"
+          >
+            <n-icon :size="26" :color="state.darkMode ? '#F09252' : '#D97736'">
+              <Cat :stroke-width="2" />
+            </n-icon>
+          </n-tag>
+          <n-flex vertical :size="2">
+            <n-h2 style="margin: 0; font-size: 20px">欢迎来到喵喵自习室</n-h2>
+            <n-text depth="3" style="font-size: 13px">
+              无需注册密码，输入专属昵称即可开启本地刷题记录
+            </n-text>
+          </n-flex>
+        </n-flex>
+
+        <n-form :show-require-mark="false" @submit.prevent="submit">
+          <n-form-item label="你的学习代号（User ID）">
+            <n-input
+              v-model:value="id"
+              placeholder="例如 orange_cat_01"
+              size="large"
+              clearable
+              :maxlength="50"
+              @keyup.enter="submit"
+            >
+              <template #prefix>
+                <n-icon :size="16" style="margin-right: 4px">
+                  <PawPrint :stroke-width="1.9" />
+                </n-icon>
+              </template>
+            </n-input>
+          </n-form-item>
+
+          <n-alert v-if="error" type="error" :bordered="false" style="margin-bottom: 14px">
+            {{ error }}
+          </n-alert>
+
+          <n-button
+            type="primary"
+            size="large"
+            block
+            strong
+            :loading="busy"
+            @click="submit"
+          >
+            <template #icon>
+              <n-icon :size="17">
+                <Sparkles :stroke-width="2" />
+              </n-icon>
+            </template>
+            伸个懒腰，开始刷题
+          </n-button>
+        </n-form>
+
+        <n-flex justify="center">
+          <n-text depth="3" style="font-size: 12px">
+            支持 1–50 位字母、数字、下划线或短横线 · 数据仅保存在本机 user_data/
+          </n-text>
+        </n-flex>
+      </n-flex>
     </n-card>
-  </div>
+  </n-flex>
 </template>
-
-<style scoped>
-.login-wrap {
-  min-height: 70vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 0;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 380px;
-}
-
-.login-head {
-  margin-bottom: 18px;
-}
-
-.login-title {
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.login-sub {
-  font-size: 12px;
-  color: var(--faint);
-  line-height: 1.6;
-  margin: 6px 0 0;
-}
-
-.login-foot {
-  font-size: 11px;
-  color: var(--faint);
-  text-align: center;
-  margin: 12px 0 0;
-}
-</style>

@@ -1,12 +1,31 @@
 <script setup>
-import { zhCN, dateZhCN } from 'naive-ui'
-import { theme } from './theme'
+import { computed } from 'vue'
+import {
+  NConfigProvider,
+  NGlobalStyle,
+  NMessageProvider,
+  NDialogProvider,
+  darkTheme,
+  zhCN,
+  dateZhCN,
+} from 'naive-ui'
+import { lightThemeOverrides, darkThemeOverrides } from './theme'
+import { state } from './stores/app'
 import AppShell from './components/AppShell.vue'
+
+const activeTheme = computed(() => (state.darkMode ? darkTheme : null))
+const activeOverrides = computed(() => (state.darkMode ? darkThemeOverrides : lightThemeOverrides))
 </script>
 
 <template>
-  <n-config-provider :theme-overrides="theme" :locale="zhCN" :date-locale="dateZhCN">
-    <n-message-provider>
+  <n-config-provider
+    :theme="activeTheme"
+    :theme-overrides="activeOverrides"
+    :locale="zhCN"
+    :date-locale="dateZhCN"
+  >
+    <n-global-style />
+    <n-message-provider placement="top">
       <n-dialog-provider>
         <AppShell />
       </n-dialog-provider>
