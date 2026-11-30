@@ -62,6 +62,15 @@ export const lightThemeOverrides = {
   },
   Alert: {
     borderRadius: '10px',
+    colorInfo: '#F7F1E9',
+    borderInfo: '1px solid #E8DDD0',
+    iconColorInfo: '#C97A42',
+    colorWarning: '#FDF5EB',
+    borderWarning: '1px solid #F0D9BE',
+    colorSuccess: '#EFF8F3',
+    borderSuccess: '1px solid #CBE6D6',
+    colorError: '#FDF2F0',
+    borderError: '1px solid #F2CFC9',
   },
   Progress: {
     fillColor: '#D97736',
@@ -130,6 +139,15 @@ export const darkThemeOverrides = {
   },
   Alert: {
     borderRadius: '10px',
+    colorInfo: '#26201C',
+    borderInfo: '1px solid #3B322C',
+    iconColorInfo: '#F09252',
+    colorWarning: '#2B221A',
+    borderWarning: '1px solid #4A3828',
+    colorSuccess: '#1B2A22',
+    borderSuccess: '1px solid #2D4A3A',
+    colorError: '#2E1E1C',
+    borderError: '1px solid #52322D',
   },
   Progress: {
     fillColor: '#F09252',

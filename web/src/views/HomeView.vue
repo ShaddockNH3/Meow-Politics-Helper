@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import {
-  NAlert,
   NButton,
   NCard,
   NEmpty,
@@ -26,6 +25,7 @@ import {
   Settings,
   Smartphone,
   Upload,
+  X,
   Zap,
 } from 'lucide-vue-next'
 import {
@@ -33,6 +33,7 @@ import {
   builtinCourseList,
   chaptersOf,
   chooseMode,
+  clearSession,
   currentCourse,
   customCourseList,
   detectResume,
@@ -89,13 +90,6 @@ function continueLast() {
 
 <template>
   <n-flex vertical :size="16" style="min-width: 0">
-    <n-alert v-if="state.canResume" type="info" :bordered="false" closable>
-      <n-flex align="center" justify="space-between" :size="10">
-        <n-text>上次的答题还没做完</n-text>
-        <n-button size="tiny" type="primary" strong @click="continueLast">继续</n-button>
-      </n-flex>
-    </n-alert>
-
     <n-grid
       :cols="'1 m:12'"
       :breakpoints="gridBreakpoints"
@@ -187,6 +181,33 @@ function continueLast() {
       <n-gi :span="'1 m:5'" style="min-width: 0">
         <n-flex vertical :size="10" style="min-width: 0">
           <n-text depth="2" style="font-size: 13px">选择学习模式</n-text>
+
+          <n-card
+            v-if="state.canResume"
+            size="small"
+            style="box-sizing: border-box"
+            :theme-overrides="courseCardOverrides(state.darkMode, true)"
+          >
+            <n-flex align="center" justify="space-between" :wrap="false" :size="10">
+              <n-text style="font-size: 13px">上次的答题还没做完</n-text>
+              <n-flex align="center" :size="4" :wrap="false" style="flex-shrink: 0">
+                <n-button size="tiny" secondary type="primary" strong @click="continueLast">
+                  继续作答
+                </n-button>
+                <n-button
+                  size="tiny"
+                  quaternary
+                  circle
+                  aria-label="忽略上次进度"
+                  @click="clearSession"
+                >
+                  <template #icon>
+                    <n-icon :size="14"><X :stroke-width="2" /></n-icon>
+                  </template>
+                </n-button>
+              </n-flex>
+            </n-flex>
+          </n-card>
 
           <n-flex vertical :size="10">
             <n-card
