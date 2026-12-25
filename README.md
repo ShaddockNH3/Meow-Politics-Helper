@@ -72,19 +72,41 @@
 | Linux x86_64 | `Meow-Politics-Helper-linux-amd64.zip` |
 | Linux ARM64 | `Meow-Politics-Helper-linux-arm64.zip` |
 
-#### 运行方式
+#### Windows
 
-- **Windows**：放入普通文件夹（切勿放在 `C:\Program Files` 等需管理员写权限的目录），双击运行；浏览器会自动打开 `http://localhost:8899`。
-- **macOS**：解压后在终端执行：
+1. 将下载好的 `Meow-Politics-Helper-windows-amd64.exe` 放入桌面或任意普通文件夹
+   （**切勿**放在 `C:\Program Files` 等需管理员写权限的系统目录，程序会在同级目录创建 `user_data/`）
+2. 双击运行，若首次弹出「Windows 已保护你的电脑」，点击「更多信息」→「仍要运行」
+3. 浏览器会自动打开 `http://localhost:8899`；关闭黑色命令行窗口即可停止服务
 
-  ```bash
-  cd ~/Downloads
-  chmod +x Meow-Politics-Helper-darwin-arm64
-  xattr -d com.apple.quarantine Meow-Politics-Helper-darwin-arm64
-  ./Meow-Politics-Helper-darwin-arm64
-  ```
+#### macOS
 
-- **Linux / 服务器**：解压后执行 `./Meow-Politics-Helper-linux-amd64 -no-browser`；长期运行建议配合 `tmux`。
+解压 `.zip` 后，打开「终端」进入所在目录，赋予执行权限并移除隔离属性后启动：
+
+```bash
+cd ~/Downloads
+chmod +x Meow-Politics-Helper-darwin-arm64
+xattr -d com.apple.quarantine Meow-Politics-Helper-darwin-arm64
+./Meow-Politics-Helper-darwin-arm64
+```
+
+也可以在首次提示「无法验证开发者」后，前往「系统设置 → 隐私与安全性」底部点击「仍要打开」。
+
+#### Linux / 云服务器部署
+
+```bash
+unzip Meow-Politics-Helper-linux-amd64.zip
+chmod +x Meow-Politics-Helper-linux-amd64
+./Meow-Politics-Helper-linux-amd64 -no-browser
+```
+
+若通过 SSH 在远程服务器长期运行，推荐使用 `tmux` 托管后台会话：
+
+```bash
+tmux new -s meow
+./Meow-Politics-Helper-linux-amd64 -no-browser -port 8899
+# 按下 Ctrl+B 松开后再按 D 即可挂起后台；后续可用 tmux attach -t meow 重连
+```
 
 #### 命令行参数
 
