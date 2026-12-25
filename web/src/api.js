@@ -1,3 +1,8 @@
+import { LOCAL_USER_ID, localApi } from './localApi'
+
+export const IS_STATIC_MODE = import.meta.env.VITE_STATIC_MODE === 'true'
+export { LOCAL_USER_ID }
+
 const BASE = ''
 
 async function request(path, { method = 'GET', body } = {}) {
@@ -29,7 +34,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
 const post = (path, body) => request(path, { method: 'POST', body })
 
-export const api = {
+const httpApi = {
   systemInfo: () => request('/api/system/info'),
   networkInfo: () => request('/api/system/info'),
 
@@ -55,3 +60,5 @@ export const api = {
   incorrectSubmit: (payload) => post('/api/incorrect/submit', payload),
   deleteIncorrect: (payload) => post('/api/incorrect/delete', payload),
 }
+
+export const api = IS_STATIC_MODE ? localApi : httpApi

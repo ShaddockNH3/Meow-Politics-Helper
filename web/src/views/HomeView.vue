@@ -28,6 +28,7 @@ import {
   X,
   Zap,
 } from 'lucide-vue-next'
+import { IS_STATIC_MODE } from '../api'
 import {
   MODES,
   builtinCourseList,
@@ -57,7 +58,12 @@ const gridBreakpoints = { xs: 0, s: 440, m: 768, l: 1024, xl: 1280, '2xl': 1536 
 const quickTools = [
   { key: 'import', label: '导入题库', icon: Upload, action: () => setView('import') },
   { key: 'banks', label: '题库管理', icon: Library, action: () => setView('banks') },
-  { key: 'network', label: '手机访问', icon: Smartphone, action: () => setView('network') },
+  {
+    key: 'network',
+    label: IS_STATIC_MODE ? '分享链接' : '手机访问',
+    icon: Smartphone,
+    action: () => setView('network'),
+  },
   { key: 'shortcuts', label: '快捷键', icon: Keyboard, action: () => setView('shortcuts') },
   { key: 'guide', label: '使用指南', icon: BookOpen, action: () => setView('guide') },
   { key: 'settings', label: '设置', icon: Settings, action: () => setView('settings') },

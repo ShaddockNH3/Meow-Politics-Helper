@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "export:banks": "node scripts/export-banks.mjs",
+    "build:pages": "VITE_STATIC_MODE=true vite build --base=./ && node scripts/export-banks.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

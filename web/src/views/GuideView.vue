@@ -7,6 +7,7 @@ import {
   NText,
   NUl,
 } from 'naive-ui'
+import { IS_STATIC_MODE } from '../api'
 import { goBack } from '../stores/app'
 </script>
 
@@ -16,8 +17,18 @@ import { goBack } from '../stores/app'
 
     <n-card title="快速开始" size="medium">
       <n-ul>
-        <n-li>启动程序后会自动打开浏览器，内置题库已打包在单文件中，无需配置任何外部环境。</n-li>
-        <n-li>首次输入用户 ID 即可建立本地记录；顶栏右上角可一键切换浅色与深色模式。</n-li>
+        <n-li v-if="IS_STATIC_MODE">
+          打开网页即可直接开始刷题，内置题库自动按需加载，无需安装任何程序。
+        </n-li>
+        <n-li v-else>
+          启动程序后会自动打开浏览器，内置题库已打包在单文件中，无需配置任何外部环境。
+        </n-li>
+        <n-li v-if="IS_STATIC_MODE">
+          所有刷题记录、错题与自定义题库仅保存在当前浏览器中；顶栏右上角可一键切换浅色与深色模式。
+        </n-li>
+        <n-li v-else>
+          首次输入用户 ID 即可建立本地记录；顶栏右上角可一键切换浅色与深色模式。
+        </n-li>
         <n-li>选课程 → 选模式 → 选章节 → 开始。</n-li>
       </n-ul>
     </n-card>
@@ -47,7 +58,10 @@ import { goBack } from '../stores/app'
     <n-card title="题库与数据" size="medium">
       <n-ul>
         <n-li>在「导入题库」页复制提示词发给任意 AI，把返回的 JSON 粘贴回来即可创建自定义题库。</n-li>
-        <n-li>
+        <n-li v-if="IS_STATIC_MODE">
+          数据仅保存在当前浏览器 <n-text code>localStorage</n-text> 中，清除浏览器缓存或更换设备不会自动同步。
+        </n-li>
+        <n-li v-else>
           数据按账号独立保存在 <n-text code>user_data/</n-text> 目录，换电脑时整体复制该目录即可迁移。
         </n-li>
       </n-ul>

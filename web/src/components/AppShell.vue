@@ -16,6 +16,7 @@ import {
   useDialog,
 } from 'naive-ui'
 import { Cat, Github, Moon, Sun } from 'lucide-vue-next'
+import { IS_STATIC_MODE } from '../api'
 import {
   initRouterSync,
   resetForHome,
@@ -170,7 +171,7 @@ onMounted(() => {
           </n-tooltip>
 
           <n-button
-            v-if="state.userId"
+            v-if="state.userId && !IS_STATIC_MODE"
             secondary
             round
             size="tiny"

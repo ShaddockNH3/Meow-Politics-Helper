@@ -1,5 +1,5 @@
 import { reactive, computed } from 'vue'
-import { api } from '../api'
+import { IS_STATIC_MODE, LOCAL_USER_ID, api } from '../api'
 
 export const MODES = [
   {
@@ -62,7 +62,7 @@ function initialDark() {
 
 export const state = reactive({
   darkMode: initialDark(),
-  userId: localStorage.getItem(USER_KEY) || '',
+  userId: IS_STATIC_MODE ? LOCAL_USER_ID : localStorage.getItem(USER_KEY) || '',
   view: 'home',
   stack: [],
 
@@ -253,6 +253,10 @@ export async function login(userId) {
 }
 
 export function logout() {
+  if (IS_STATIC_MODE) {
+    resetForHome()
+    return
+  }
   state.userId = ''
   state.courses = []
   state.selectedCourse = ''
