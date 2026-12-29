@@ -87,7 +87,7 @@
 
 ### 在线网页版
 
-直接访问 [https://pol-quiz.attilio.cc](https://pol-quiz.attilio.cc) 即可开始刷题。点击首页「分享链接」可复制地址。
+直接访问 [https://pol-quiz.attilio.cc](https://pol-quiz.attilio.cc) 即可开始刷题。点击左侧栏底部「分享链接」可复制地址。
 
 ### 本地单文件版
 
@@ -137,7 +137,7 @@ tmux new -s meow
 # 按 Ctrl+B 后松开，再按 D 挂起；之后用 tmux attach -t meow 重连
 ```
 
-手机与电脑处于同一 Wi-Fi 或热点时，在首页点击「手机访问」查看局域网地址即可同步刷题。
+手机与电脑处于同一 Wi-Fi 或热点时，在左侧栏点击「手机访问」（或前往「设置 → 局域网访问」）查看局域网地址即可同步刷题。
 
 ## 🛠️ 自定义题库与贡献
 
@@ -196,7 +196,7 @@ tmux new -s meow
 
 ### 开发与构建命令
 
-环境要求：Go 1.24+、Node.js 22+、pnpm 10+。
+环境要求：Go 1.24+、Node.js 22+、pnpm 12+。
 
 | 命令 | 说明 |
 | :--- | :--- |
