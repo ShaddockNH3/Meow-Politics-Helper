@@ -1,4 +1,4 @@
-// Meow-Politics-Helper（喵喵学习小助手）v4.3：本地政治刷题助手。
+// Meow-Politics-Helper（喵喵学习小助手）v5.0：本地政治刷题助手。
 //
 // main 仅承担配置解析、三层依赖装配（Repo -> Service -> Handler -> Router）与 Hertz 生命周期管理。
 package main
@@ -71,7 +71,7 @@ func main() {
 
 	distFS, err := fs.Sub(embeddedFS, "web/dist")
 	if err != nil {
-		hlog.Fatalf("无法访问嵌入的前端产物 web/dist（请先执行 cd web && npm run build）: %v", err)
+		hlog.Fatalf("无法访问嵌入的前端产物 web/dist（请先执行 cd web && pnpm build）: %v", err)
 	}
 
 	h := server.Default(

@@ -227,6 +227,16 @@ func (r *DeleteIncorrectQuestionRequest) Validate() error {
 	return nil
 }
 
+// ListIncorrectRequest 查询错题本列表（course 为空时返回全部课程错题）。
+type ListIncorrectRequest struct {
+	UserID string `query:"user_id" vd:"len($) >= 1 && len($) <= 50"`
+	Course string `query:"course"`
+}
+
+func (r *ListIncorrectRequest) Validate() error {
+	return ValidateUserID(r.UserID)
+}
+
 // ==================== Response DTOs ====================
 
 // ErrorResponse 统一错误响应结构。
@@ -284,6 +294,27 @@ type SaveCustomCourseResponse struct {
 	Questions int       `json:"questions"`
 }
 
+// IncorrectListItem 错题本管理页单条错题展示 DTO。
+type IncorrectListItem struct {
+	Course          string            `json:"course"`
+	CourseName      string            `json:"course_name"`
+	OriginalChapter string            `json:"original_chapter"`
+	ChapterName     string            `json:"chapter_name"`
+	QuestionNumber  string            `json:"question_number"`
+	QuestionType    string            `json:"question_type"`
+	QuestionText    string            `json:"question_text"`
+	Options         map[string]string `json:"options"`
+	CorrectAnswer   string            `json:"correct_answer"`
+	UserAnswer      string            `json:"user_answer,omitempty"`
+	Timestamp       string            `json:"timestamp,omitempty"`
+}
+
+// ListIncorrectResponse 错题本列表响应。
+type ListIncorrectResponse struct {
+	Items []IncorrectListItem `json:"items"`
+	Total int                 `json:"total"`
+}
+
 // OutputQuestion 下发给前端的题目 DTO。
 // 注意：答题模式与错题回顾初始下发时 CorrectAnswer 为空（omitempty），提交后由判分接口返回标准答案。
 type OutputQuestion struct {
@@ -307,7 +338,7 @@ func ToOutputQuestions(questions []Question, bank *Bank, includeAnswer bool) []O
 		if includeAnswer {
 			ans = q.CorrectAnswer
 		}
-		chName := resolveChapterLabel(bank, q.OriginalChapterKey)
+		chName := ResolveChapterLabel(bank, q.OriginalChapterKey)
 		out[i] = OutputQuestion{
 			QuizQuestionID:         fmt.Sprintf("quiz_%s_%s_%d", bank.Key, q.OriginalChapterKey, q.OriginalIndex),
 			DisplayNumber:          i + 1,
@@ -341,7 +372,7 @@ func IncorrectToOutputQuestions(items []IncorrectQuestion, bank *Bank, fallbackC
 			DisplayNumber:          i + 1,
 			Course:                 courseKey,
 			OriginalChapter:        item.OriginalChapter,
-			ChapterName:            resolveChapterLabel(bank, item.OriginalChapter),
+			ChapterName:            ResolveChapterLabel(bank, item.OriginalChapter),
 			OriginalQuestionNumber: item.QuestionNumber,
 			QuestionType:           item.QuestionType,
 			QuestionText:           item.QuestionText,
@@ -352,7 +383,8 @@ func IncorrectToOutputQuestions(items []IncorrectQuestion, bank *Bank, fallbackC
 	return out
 }
 
-func resolveChapterLabel(bank *Bank, chapterKey string) string {
+// ResolveChapterLabel 解析章节展示名称（供 DTO 与错题列表复用）。
+func ResolveChapterLabel(bank *Bank, chapterKey string) string {
 	if bank != nil && len(bank.ChapterNames) > 0 {
 		if name := strings.TrimSpace(bank.ChapterNames[chapterKey]); name != "" {
 			return name

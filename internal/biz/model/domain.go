@@ -329,7 +329,7 @@ func SelectQuestions(bank *Bank, chapterChoices []string, orderChoice string) []
 	isSelectAll := false
 	for _, choice := range chapterChoices {
 		c := strings.ToLower(strings.TrimSpace(choice))
-		if c == "all" || c == "9" {
+		if c == "all" {
 			isSelectAll = true
 			break
 		}

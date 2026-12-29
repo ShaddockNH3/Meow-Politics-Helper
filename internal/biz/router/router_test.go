@@ -3,6 +3,7 @@ package router
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"testing"
 	"testing/fstest"
 
@@ -27,6 +28,11 @@ func newTestEngine(t *testing.T) *server.Hertz {
 	err := banks.LoadBuiltinFromFS(fstest.MapFS{
 		"clean_outputs/maogai/meta.json": &fstest.MapFile{Data: []byte(`{"key":"maogai","name":"2025上毛概康老师","category":"毛概","chapter_names":{"0":"导论"}}`)},
 		"clean_outputs/maogai/0.json":    &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"测试题","options":{"A":"对","B":"错"},"correct_answer":"A"}]`)},
+		"clean_outputs/xigai/meta.json":  &fstest.MapFile{Data: []byte(`{"key":"xigai","name":"18章测试","category":"习概","max_chapter":11,"chapter_names":{"9":"第九章"}}`)},
+		"clean_outputs/xigai/0.json":     &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"第0章","options":{"A":"对","B":"错"},"correct_answer":"A"}]`)},
+		"clean_outputs/xigai/9.json":     &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"第9章","options":{"A":"对","B":"错"},"correct_answer":"A"}]`)},
+		"clean_outputs/xigai/10.json":    &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"第10章","options":{"A":"对","B":"错"},"correct_answer":"A"}]`)},
+		"clean_outputs/xigai/11.json":    &fstest.MapFile{Data: []byte(`[{"question_number":"1","question_type":"单选题","question_text":"第11章","options":{"A":"对","B":"错"},"correct_answer":"A"}]`)},
 	}, "clean_outputs")
 	if err != nil {
 		t.Fatal(err)
@@ -132,8 +138,29 @@ func TestEndToEndQuizAndIncorrectFlow(t *testing.T) {
 	w = ut.PerformRequest(h.Engine, consts.MethodGet, "/api/courses?user_id=cat_1", nil)
 	var coursesResp model.ListCoursesResponse
 	_ = json.Unmarshal(w.Body.Bytes(), &coursesResp)
-	if len(coursesResp.Courses) != 1 || coursesResp.Courses[0].IncorrectCount != 1 {
+	var maogaiCount int
+	for _, c := range coursesResp.Courses {
+		if c.Key == "maogai" {
+			maogaiCount = c.IncorrectCount
+		}
+	}
+	if maogaiCount != 1 {
 		t.Fatalf("课程错题计数应为 1，实际: %+v", coursesResp.Courses)
+	}
+
+	// 4.5 新增错题列表接口验证（全部与按课程筛选）
+	for _, path := range []string{"/api/incorrect/list?user_id=cat_1", "/api/incorrect/list?user_id=cat_1&course=maogai"} {
+		w = ut.PerformRequest(h.Engine, consts.MethodGet, path, nil)
+		if w.Code != consts.StatusOK {
+			t.Fatalf("GET %s 失败: %d %s", path, w.Code, w.Body.String())
+		}
+		var listResp model.ListIncorrectResponse
+		if err := json.Unmarshal(w.Body.Bytes(), &listResp); err != nil {
+			t.Fatal(err)
+		}
+		if listResp.Total != 1 || len(listResp.Items) != 1 || listResp.Items[0].ChapterName != "导论" || listResp.Items[0].CorrectAnswer != "A" || listResp.Items[0].UserAnswer != "B" {
+			t.Fatalf("GET %s 返回异常: %+v", path, listResp)
+		}
 	}
 
 	// 5. 错题回顾答对并开启 auto_delete，应自动移出错题本
@@ -158,9 +185,71 @@ func TestEndToEndQuizAndIncorrectFlow(t *testing.T) {
 		t.Fatalf("错题回顾答对应自动移出: %+v", incSub)
 	}
 
+	w = ut.PerformRequest(h.Engine, consts.MethodGet, "/api/incorrect/list?user_id=cat_1", nil)
+	var afterList model.ListIncorrectResponse
+	_ = json.Unmarshal(w.Body.Bytes(), &afterList)
+	if afterList.Total != 0 {
+		t.Fatalf("自动移出后错题列表应为空，实际: %+v", afterList)
+	}
+
 	w = ut.PerformRequest(h.Engine, consts.MethodGet, "/api/courses?user_id=cat_1", nil)
 	_ = json.Unmarshal(w.Body.Bytes(), &coursesResp)
-	if coursesResp.Courses[0].IncorrectCount != 0 {
-		t.Fatalf("自动移出后错题计数应归零，实际: %d", coursesResp.Courses[0].IncorrectCount)
+	for _, c := range coursesResp.Courses {
+		if c.Key == "maogai" && c.IncorrectCount != 0 {
+			t.Fatalf("自动移出后错题计数应归零，实际: %d", c.IncorrectCount)
+		}
+	}
+}
+
+func TestQuizStartChapterNineNotSelectAll(t *testing.T) {
+	h := newTestEngine(t)
+	w := postJSON(h, "/api/quiz/start", map[string]any{
+		"user_id":        "cat_ch9",
+		"course":         "xigai",
+		"chapter_choice": []string{"9"},
+		"order_choice":   "sequential",
+	})
+	if w.Code != consts.StatusOK {
+		t.Fatalf("StartQuiz 失败: %d %s", w.Code, w.Body.String())
+	}
+	var resp model.StartQuestionsResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.TotalQuestions != 1 || len(resp.Questions) != 1 || resp.Questions[0].QuestionText != "第9章" {
+		t.Fatalf("章节 9 筛选不应拉出全书题目: %+v", fmt.Sprintf("%+v", resp))
+	}
+}
+
+func TestIncorrectDeleteRemovesItem(t *testing.T) {
+	h := newTestEngine(t)
+	_ = postJSON(h, "/api/session/init", map[string]any{"user_id": "cat_del"})
+	w := postJSON(h, "/api/quiz/start", map[string]any{
+		"user_id":        "cat_del",
+		"course":         "maogai",
+		"chapter_choice": []string{"0"},
+		"order_choice":   "sequential",
+	})
+	var start model.StartQuestionsResponse
+	_ = json.Unmarshal(w.Body.Bytes(), &start)
+	_ = postJSON(h, "/api/quiz/submit", map[string]any{
+		"user_id":          "cat_del",
+		"quiz_question_id": start.Questions[0].QuizQuestionID,
+		"user_answer":      "B",
+	})
+	w = postJSON(h, "/api/incorrect/delete", map[string]any{
+		"user_id":                  "cat_del",
+		"course":                   "maogai",
+		"original_chapter":         "0",
+		"original_question_number": "1",
+	})
+	if w.Code != consts.StatusNoContent {
+		t.Fatalf("删除错题应返回 204，实际 %d", w.Code)
+	}
+	w = ut.PerformRequest(h.Engine, consts.MethodGet, "/api/incorrect/list?user_id=cat_del", nil)
+	var listResp model.ListIncorrectResponse
+	_ = json.Unmarshal(w.Body.Bytes(), &listResp)
+	if listResp.Total != 0 {
+		t.Fatalf("删除后错题列表应为空，实际: %+v", listResp)
 	}
 }

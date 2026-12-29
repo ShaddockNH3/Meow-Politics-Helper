@@ -93,6 +93,20 @@ func (h *Handler) SubmitIncorrectAnswer(ctx context.Context, c *app.RequestConte
 	c.JSON(consts.StatusOK, resp)
 }
 
+// ListIncorrect GET /api/incorrect/list
+func (h *Handler) ListIncorrect(ctx context.Context, c *app.RequestContext) {
+	var req model.ListIncorrectRequest
+	if !bindAndValidate(c, &req) {
+		return
+	}
+	resp, err := h.Quiz.ListIncorrect(ctx, &req)
+	if err != nil {
+		writeError(ctx, c, err)
+		return
+	}
+	c.JSON(consts.StatusOK, resp)
+}
+
 // DeleteIncorrectQuestion POST /api/incorrect/delete (及兼容路由 /api/incorrect_questions/delete)
 func (h *Handler) DeleteIncorrectQuestion(ctx context.Context, c *app.RequestContext) {
 	var req model.DeleteIncorrectQuestionRequest

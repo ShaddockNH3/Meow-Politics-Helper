@@ -1,90 +1,89 @@
-<script setup>
-import { computed, reactive, ref } from 'vue'
-import {
-  NButton,
-  NCard,
-  NCode,
-  NCollapse,
-  NCollapseItem,
-  NFlex,
-  NForm,
-  NFormItem,
-  NGi,
-  NGrid,
-  NIcon,
-  NInput,
-  NPageHeader,
-  NRadioButton,
-  NRadioGroup,
-  NSelect,
-  NText,
-  useMessage,
-} from 'naive-ui'
-import { Copy, CopyCheck, Upload } from 'lucide-vue-next'
-import { api } from '../api'
-import { customCourseList, goBack, refreshCourses, setView, state } from '../stores/app'
-import { DEFAULT_PROMPT } from '../prompt'
+<script setup lang="ts">
+import { api } from '@/api'
+import { parseQuestionsJSON } from '@/api/local/domain'
+import AppShell from '@/components/AppShell.vue'
+import SelectPopover from '@/components/ui/SelectPopover.vue'
+import { DEFAULT_PROMPT } from '@/constants/prompt'
+import { customCourses, refreshCourses } from '@/stores/courses'
+import { sessionState, showToast } from '@/stores/session'
+import { Check, Copy, Upload, X } from 'lucide-vue-next'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
-const message = useMessage()
-const copied = ref(false)
+const router = useRouter()
+const targetMode = ref<'new' | 'existing'>('new')
+const targetCourse = ref('')
+const courseName = ref('')
+const chapterName = ref('')
+const jsonText = ref('')
 const submitting = ref(false)
-const gridBreakpoints = { xs: 0, s: 520 }
+const copied = ref(false)
 
-const custom = computed(() => customCourseList())
+onMounted(async () => {
+  await refreshCourses()
+  if (customCourses.value.length) {
+    targetCourse.value = customCourses.value[0].key
+  }
+})
 
-const form = reactive({
-  target_mode: 'new',
-  target_course: '',
-  course_name: '',
-  course_key: '',
-  chapter_key: '',
-  chapter_name: '新章节',
-  json_text: '',
+const existingOptions = computed(() =>
+  customCourses.value.map((c) => ({
+    value: c.key,
+    label: c.name,
+    meta: `${c.question_count} 题`,
+  })),
+)
+
+// 实时 JSON 校验预览
+const preview = computed(() => {
+  const raw = jsonText.value.trim()
+  if (!raw) return null
+  try {
+    const parsed = parseQuestionsJSON(raw)
+    let single = 0
+    let multi = 0
+    let indef = 0
+    for (const q of parsed) {
+      if (q.question_type === '不定项') indef += 1
+      else if (q.question_type === '多选题') multi += 1
+      else single += 1
+    }
+    return { ok: true as const, count: parsed.length, single, multi, indef }
+  } catch (err) {
+    return { ok: false as const, error: err instanceof Error ? err.message : 'JSON 解析失败' }
+  }
 })
 
 async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(DEFAULT_PROMPT)
     copied.value = true
-    message.success('提示词已复制')
+    showToast('提示词已复制', 'success')
     setTimeout(() => {
       copied.value = false
-    }, 2000)
+    }, 1800)
   } catch {
-    message.warning('自动复制受限，请展开提示词手动复制')
+    showToast('复制失败，请手动选中复制', 'danger')
   }
 }
 
-async function submit() {
-  if (!form.json_text.trim()) {
-    message.warning('请先粘贴题库 JSON')
-    return
-  }
-  if (form.target_mode === 'existing' && !form.target_course) {
-    message.warning('请选择已有自定义题库')
-    return
-  }
+async function handleImport() {
+  if (!preview.value?.ok) return
   submitting.value = true
   try {
-    const data = await api.importJSON({
-      user_id: state.userId,
-      target_mode: form.target_mode,
-      target_course: form.target_course,
-      course_key: form.course_key,
-      course_name: form.course_name || '自定义题库',
-      chapter_key: form.chapter_key,
-      chapter_name: form.chapter_name,
-      json_text: form.json_text,
+    await api.importJSON({
+      user_id: sessionState.userId,
+      target_mode: targetMode.value,
+      target_course: targetMode.value === 'existing' ? targetCourse.value : undefined,
+      course_name: targetMode.value === 'new' ? courseName.value.trim() || '自定义题库' : undefined,
+      chapter_name: chapterName.value.trim() || undefined,
+      json_text: jsonText.value,
     })
-    message.success(`已导入 ${data.questions || 0} 题`)
-    form.json_text = ''
     await refreshCourses()
-    if (data.course?.course_key) {
-      state.selectedCourse = data.course.course_key
-    }
-    setView('banks', { push: false })
+    showToast(`已导入 ${preview.value.count} 道题目`, 'success')
+    void router.push({ name: 'banks' })
   } catch (err) {
-    message.error(err.message)
+    showToast(err instanceof Error ? err.message : '导入失败', 'danger')
   } finally {
     submitting.value = false
   }
@@ -92,133 +91,124 @@ async function submit() {
 </script>
 
 <template>
-  <n-flex vertical :size="14" style="min-width: 0">
-    <n-page-header title="导入题库" @back="goBack" />
+  <AppShell>
+    <template #header-left>
+      <h1 class="text-sm fw-emphasis m-0 truncate" style="color: var(--text-primary);">导入题库</h1>
+    </template>
 
-    <n-card size="medium" style="box-sizing: border-box">
-      <n-flex vertical :size="12" style="min-width: 0">
-        <n-flex align="center" justify="space-between" :wrap="true" :size="10">
-          <n-flex vertical :size="2" style="min-width: 0">
-            <n-text strong>用 AI 生成题库</n-text>
-            <n-text depth="3" style="font-size: 12px">
-              复制提示词连同学习材料发给任意 AI，把返回的 JSON 粘贴到下方导入
-            </n-text>
-          </n-flex>
-          <n-button
-            size="small"
-            :type="copied ? 'success' : 'primary'"
-            secondary
-            @click="copyPrompt"
+    <div class="w-full max-w-[760px] mx-auto px-4 sm:px-7 py-6 flex flex-col gap-5">
+      <section class="surface-card p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm fw-emphasis m-0" style="color: var(--text-primary);">标准生成提示词</h2>
+          <button type="button" class="btn-secondary px-3 py-1.5 text-xs focus-ring" @click="copyPrompt">
+            <Check v-if="copied" :size="13" />
+            <Copy v-else :size="13" />
+            <span>{{ copied ? '已复制' : '复制提示词' }}</span>
+          </button>
+        </div>
+        <pre
+          class="m-0 p-3 rounded-lg text-xs leading-relaxed overflow-x-auto max-h-40 overflow-y-auto"
+          style="background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-secondary);"
+        >{{ DEFAULT_PROMPT }}</pre>
+      </section>
+
+      <section class="surface-card p-5 flex flex-col gap-4">
+        <div class="inline-flex p-0.5 rounded-lg self-start" style="background: var(--bg-hover);">
+          <button
+            type="button"
+            class="px-3 py-1 rounded-md text-xs focus-ring"
+            :style="
+              targetMode === 'new'
+                ? 'background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-weight: 550;'
+                : 'color: var(--text-muted);'
+            "
+            @click="targetMode = 'new'"
           >
-            <template #icon>
-              <n-icon :size="15">
-                <CopyCheck v-if="copied" :stroke-width="2" />
-                <Copy v-else :stroke-width="2" />
-              </n-icon>
-            </template>
-            {{ copied ? '已复制' : '复制提示词' }}
-          </n-button>
-        </n-flex>
+            新建自定义题库
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1 rounded-md text-xs focus-ring"
+            :disabled="!customCourses.length"
+            :style="
+              targetMode === 'existing'
+                ? 'background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-weight: 550;'
+                : 'color: var(--text-muted);'
+            "
+            @click="targetMode = 'existing'"
+          >
+            追加到已有题库
+          </button>
+        </div>
 
-        <n-collapse>
-          <n-collapse-item title="查看提示词全文" name="prompt">
-            <n-card size="small" embedded>
-              <n-code :code="DEFAULT_PROMPT" word-wrap />
-            </n-card>
-          </n-collapse-item>
-        </n-collapse>
-      </n-flex>
-    </n-card>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label v-if="targetMode === 'new'" class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);">题库名称</span>
+            <input
+              v-model="courseName"
+              type="text"
+              placeholder="例如：马原期末复习"
+              class="px-3 py-2 rounded-[9px] text-sm outline-none focus-ring"
+              style="background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary);"
+            />
+          </label>
+          <div v-else class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);">目标自定义题库</span>
+            <SelectPopover v-model="targetCourse" :options="existingOptions" placeholder="选择题库" />
+          </div>
 
-    <n-card size="medium" style="box-sizing: border-box">
-      <n-form label-placement="top" :show-require-mark="false">
-        <n-form-item label="导入位置">
-          <n-radio-group v-model:value="form.target_mode">
-            <n-radio-button value="new">新建题库</n-radio-button>
-            <n-radio-button value="existing" :disabled="!custom.length">
-              导入到已有题库
-            </n-radio-button>
-          </n-radio-group>
-        </n-form-item>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);">章节名称（可选）</span>
+            <input
+              v-model="chapterName"
+              type="text"
+              placeholder="留空自动命名"
+              class="px-3 py-2 rounded-[9px] text-sm outline-none focus-ring"
+              style="background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary);"
+            />
+          </label>
+        </div>
 
-        <n-form-item v-if="form.target_mode === 'existing'" label="目标题库">
-          <n-select
-            v-model:value="form.target_course"
-            :options="custom.map((c) => ({ label: `${c.name}（${c.question_count} 题）`, value: c.key }))"
-            placeholder="选择自定义题库"
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);">题目 JSON 内容</span>
+          <textarea
+            v-model="jsonText"
+            rows="9"
+            placeholder='粘贴 JSON 数组，支持 "单选题"、"多选题" 与 "不定项"'
+            class="w-full px-3 py-2.5 rounded-[10px] text-xs leading-relaxed outline-none focus-ring font-mono resize-y"
+            style="background: var(--bg-canvas); border: 1px solid var(--border-subtle); color: var(--text-primary);"
           />
-        </n-form-item>
+        </label>
 
-        <n-grid
-          v-else
-          :cols="'1 s:2'"
-          :breakpoints="gridBreakpoints"
-          :x-gap="12"
-          responsive="screen"
-          item-responsive
+        <div
+          v-if="preview"
+          class="px-3 py-2 rounded-lg text-xs flex items-center gap-2 tnum"
+          :style="
+            preview.ok
+              ? 'background: var(--status-success-bg); border: 1px solid var(--status-success-border); color: var(--status-success-fg);'
+              : 'background: var(--status-danger-bg); border: 1px solid var(--status-danger-border); color: var(--status-danger-fg);'
+          "
         >
-          <n-gi>
-            <n-form-item label="题库名称">
-              <n-input v-model:value="form.course_name" placeholder="例如：马原期末" />
-            </n-form-item>
-          </n-gi>
-          <n-gi>
-            <n-form-item label="题库标识（可留空）">
-              <n-input v-model:value="form.course_key" placeholder="例如：mayuan" />
-            </n-form-item>
-          </n-gi>
-        </n-grid>
+          <Check v-if="preview.ok" :size="14" class="shrink-0" />
+          <X v-else :size="14" class="shrink-0" />
+          <span v-if="preview.ok">
+            校验通过：共 {{ preview.count }} 题（单选 {{ preview.single }} / 多选 {{ preview.multi }} / 不定项 {{ preview.indef }}）
+          </span>
+          <span v-else>{{ preview.error }}</span>
+        </div>
 
-        <n-grid
-          :cols="'1 s:2'"
-          :breakpoints="gridBreakpoints"
-          :x-gap="12"
-          responsive="screen"
-          item-responsive
-        >
-          <n-gi>
-            <n-form-item label="章节名称">
-              <n-input v-model:value="form.chapter_name" placeholder="例如：第一章" />
-            </n-form-item>
-          </n-gi>
-          <n-gi>
-            <n-form-item label="章节号（可留空自动顺延）">
-              <n-input v-model:value="form.chapter_key" placeholder="留空自动新章节" />
-            </n-form-item>
-          </n-gi>
-        </n-grid>
-
-        <n-form-item label="JSON 内容">
-          <n-input
-            v-model:value="form.json_text"
-            type="textarea"
-            :rows="10"
-            placeholder='[
-  {
-    "question_number": "1",
-    "question_type": "单选题",
-    "question_text": "题干",
-    "options": { "A": "选项A", "B": "选项B" },
-    "correct_answer": "A"
-  }
-]'
-          />
-        </n-form-item>
-
-        <n-button
-          type="primary"
-          size="large"
-          block
-          strong
-          :loading="submitting"
-          @click="submit"
-        >
-          <template #icon>
-            <n-icon :size="17"><Upload :stroke-width="2" /></n-icon>
-          </template>
-          导入题库
-        </n-button>
-      </n-form>
-    </n-card>
-  </n-flex>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            class="btn-primary px-4 py-2 text-sm focus-ring"
+            :disabled="!preview?.ok || submitting"
+            @click="handleImport"
+          >
+            <Upload :size="14" />
+            <span>{{ submitting ? '导入中…' : '导入题库' }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </AppShell>
 </template>

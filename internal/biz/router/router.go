@@ -49,7 +49,8 @@ func Register(h *server.Hertz, webFS fs.FS, hd *handler.Handler) error {
 		api.POST("/quiz/submit", hd.SubmitQuizAnswer)
 		api.POST("/quiz/submit_answer", hd.SubmitQuizAnswer)
 
-		// 错题回顾模式
+		// 错题回顾与错题本管理
+		api.GET("/incorrect/list", hd.ListIncorrect)
 		api.POST("/incorrect/start", hd.StartIncorrectReview)
 		api.POST("/incorrect/submit", hd.SubmitIncorrectAnswer)
 		api.POST("/incorrect/delete", hd.DeleteIncorrectQuestion)

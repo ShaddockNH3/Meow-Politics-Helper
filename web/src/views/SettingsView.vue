@@ -1,136 +1,314 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { IS_STATIC_MODE, api } from '@/api'
+import AppShell from '@/components/AppShell.vue'
+import AppSwitch from '@/components/ui/AppSwitch.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {
-  NButton,
-  NCard,
-  NFlex,
-  NIcon,
-  NPageHeader,
-  NSwitch,
-  NTag,
-  NText,
-  useDialog,
-  useMessage,
-} from 'naive-ui'
-import { LogOut, Moon, PawPrint, Sun, Trash2 } from 'lucide-vue-next'
-import { IS_STATIC_MODE } from '../api'
-import { clearUserData, goBack, logout, state, toggleDarkMode } from '../stores/app'
+  type ShortcutConfig,
+  findShortcutConflict,
+  formatKeyLabel,
+  loadShortcuts,
+  normalizeKey,
+  resetShortcuts,
+  saveShortcuts,
+} from '@/composables/useShortcuts'
+import { refreshCourses } from '@/stores/courses'
+import { GITHUB_ISSUES_URL, GITHUB_REPO_LABEL, GITHUB_REPO_URL } from '@/constants/links'
+import { clearSavedSession, resetQuizState } from '@/stores/quiz'
+import { loadNetworkInfo, sessionState, showToast, updatePreferences } from '@/stores/session'
+import { ArrowUpRight, Copy, Github, RotateCcw, Smartphone, Trash2 } from 'lucide-vue-next'
+import { onMounted, onUnmounted, ref } from 'vue'
 
-const dialog = useDialog()
-const message = useMessage()
-const busy = ref(false)
+const shortcuts = ref<ShortcutConfig>(loadShortcuts(sessionState.userId))
+const capturingField = ref<string | null>(null)
+const clearDialogOpen = ref(false)
+const clearing = ref(false)
 
-function confirmClear() {
-  dialog.warning({
-    title: IS_STATIC_MODE ? '清理本地练习记录' : '清理当前账号练习记录',
-    content: IS_STATIC_MODE
-      ? '将清空当前浏览器中的错题本与累计答题统计，你的自定义题库不会受影响。确定继续吗？'
-      : '将清空该账号下的错题本与累计答题统计（原文件会自动重命名备份为 .bak），你的私有自定义题库不会受影响。确定继续吗？',
-    positiveText: IS_STATIC_MODE ? '确定清空' : '确定备份并清理',
-    negativeText: '取消',
-    onPositiveClick: async () => {
-      busy.value = true
-      try {
-        await clearUserData()
-        message.success(IS_STATIC_MODE ? '本地练习记录已清空' : '练习记录已备份并清空')
-      } catch (err) {
-        message.error(err.message)
-      } finally {
-        busy.value = false
-      }
-    },
-  })
+const SHORTCUT_FIELDS: Array<{ field: string; label: string }> = [
+  { field: 'options.A', label: '选择选项 A' },
+  { field: 'options.B', label: '选择选项 B' },
+  { field: 'options.C', label: '选择选项 C' },
+  { field: 'options.D', label: '选择选项 D' },
+  { field: 'options.E', label: '选择选项 E' },
+  { field: 'submit', label: '提交 / 下一题' },
+  { field: 'previous', label: '上一题' },
+  { field: 'next', label: '下一题 / 跳过' },
+  { field: 'flag', label: '标记题目' },
+]
+
+function readField(field: string): string {
+  if (field.startsWith('options.')) {
+    return shortcuts.value.options[field.slice(8)] || ''
+  }
+  return shortcuts.value[field as keyof Omit<ShortcutConfig, 'options'>] || ''
 }
 
-function confirmLogout() {
-  dialog.info({
-    title: '切换学习账号',
-    content: '退出后将返回欢迎页，保存在本机的错题本与自定义题库不会丢失。',
-    positiveText: '切换账号',
-    negativeText: '取消',
-    onPositiveClick: () => logout(),
-  })
+function writeField(field: string, key: string) {
+  if (field.startsWith('options.')) {
+    shortcuts.value.options[field.slice(8)] = key
+  } else {
+    ;(shortcuts.value as any)[field] = key
+  }
+  saveShortcuts(sessionState.userId, shortcuts.value)
 }
+
+function startCapture(field: string) {
+  capturingField.value = field
+}
+
+// 修复 P1-1：录制支持 Esc 取消与键位冲突检测
+function onCaptureKeydown(e: KeyboardEvent) {
+  if (!capturingField.value) return
+  e.preventDefault()
+  e.stopPropagation()
+  if (e.key === 'Escape') {
+    capturingField.value = null
+    showToast('已取消改键')
+    return
+  }
+  const key = normalizeKey(e.key)
+  if (!key || ['SHIFT', 'CONTROL', 'META', 'ALT'].includes(key.toUpperCase())) return
+
+  const conflict = findShortcutConflict(shortcuts.value, capturingField.value, key)
+  if (conflict) {
+    showToast(`键位 ${formatKeyLabel(key)} 与「${conflict}」冲突`, 'danger')
+    return
+  }
+  writeField(capturingField.value, key)
+  capturingField.value = null
+  showToast(`已绑定为 ${formatKeyLabel(key)}`, 'success')
+}
+
+function handleResetShortcuts() {
+  shortcuts.value = resetShortcuts(sessionState.userId)
+  capturingField.value = null
+  showToast('快捷键已恢复默认', 'success')
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    showToast('地址已复制', 'success')
+  } catch {
+    showToast('复制失败', 'danger')
+  }
+}
+
+async function confirmClearData() {
+  clearing.value = true
+  try {
+    await api.clearData(sessionState.userId)
+    clearSavedSession()
+    resetQuizState()
+    await refreshCourses()
+    clearDialogOpen.value = false
+    showToast('错题本与统计已清空', 'success')
+  } catch (err) {
+    showToast(err instanceof Error ? err.message : '清空失败', 'danger')
+  } finally {
+    clearing.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onCaptureKeydown, true)
+  if (!IS_STATIC_MODE) {
+    void loadNetworkInfo().catch(() => {
+      /* ignore */
+    })
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onCaptureKeydown, true)
+})
 </script>
 
 <template>
-  <n-flex vertical :size="16">
-    <n-page-header
-      :title="IS_STATIC_MODE ? '偏好设置' : '账号与偏好设置'"
-      :subtitle="
+  <AppShell>
+    <template #header-left>
+      <h1 class="text-sm fw-emphasis m-0 truncate" style="color: var(--text-primary);">设置</h1>
+    </template>
+
+    <div class="w-full max-w-[720px] mx-auto px-4 sm:px-7 py-6 flex flex-col gap-6">
+      <!-- 刷题偏好 -->
+      <section class="surface-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm fw-emphasis m-0" style="color: var(--text-primary);">刷题偏好</h2>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm" style="color: var(--text-primary);">单选即选即判</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">选择后直接提交判分</div>
+          </div>
+          <AppSwitch
+            :model-value="sessionState.preferences.instantSingle"
+            aria-label="单选即选即判"
+            @update:model-value="(v) => updatePreferences({ instantSingle: v })"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 hairline-t pt-3.5">
+          <div>
+            <div class="text-sm" style="color: var(--text-primary);">答对自动下一题</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">答对后延迟 350ms 自动切下一题</div>
+          </div>
+          <AppSwitch
+            :model-value="sessionState.preferences.autoNext"
+            aria-label="答对自动下一题"
+            @update:model-value="(v) => updatePreferences({ autoNext: v })"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 hairline-t pt-3.5">
+          <div>
+            <div class="text-sm" style="color: var(--text-primary);">速刷遮挡答案</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">进入题目时先隐藏标准答案</div>
+          </div>
+          <AppSwitch
+            :model-value="sessionState.preferences.quickHide"
+            aria-label="速刷遮挡答案"
+            @update:model-value="(v) => updatePreferences({ quickHide: v })"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 hairline-t pt-3.5">
+          <div>
+            <div class="text-sm" style="color: var(--text-primary);">错题答对自动移出</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">错题回顾答对时自动移除</div>
+          </div>
+          <AppSwitch
+            :model-value="sessionState.preferences.autoDeleteIncorrect"
+            aria-label="错题答对自动移出"
+            @update:model-value="(v) => updatePreferences({ autoDeleteIncorrect: v })"
+          />
+        </div>
+      </section>
+
+      <!-- 快捷键配置（支持冲突检测与 Esc 取消） -->
+      <section class="surface-card p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm fw-emphasis m-0" style="color: var(--text-primary);">快捷键</h2>
+          <button type="button" class="btn-ghost px-2 py-1 text-xs focus-ring" @click="handleResetShortcuts">
+            <RotateCcw :size="12" />
+            <span>恢复默认</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col">
+          <div
+            v-for="(item, idx) in SHORTCUT_FIELDS"
+            :key="item.field"
+            class="py-2.5 flex items-center justify-between gap-3"
+            :class="idx > 0 ? 'hairline-t' : ''"
+          >
+            <span class="text-sm" style="color: var(--text-secondary);">{{ item.label }}</span>
+            <button
+              type="button"
+              class="btn-secondary px-3 py-1 text-xs focus-ring min-w-[84px]"
+              :style="
+                capturingField === item.field
+                  ? 'border-color: var(--control-active); color: var(--text-primary);'
+                  : undefined
+              "
+              @click="startCapture(item.field)"
+            >
+              <span v-if="capturingField === item.field">按键 / Esc</span>
+              <span v-else class="font-mono">{{ formatKeyLabel(readField(item.field)) }}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 局域网访问（仅本地单文件版显示） -->
+      <section v-if="!IS_STATIC_MODE && sessionState.networkInfo" class="surface-card p-5 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <Smartphone :size="15" style="color: var(--text-secondary);" />
+          <h2 class="text-sm fw-emphasis m-0" style="color: var(--text-primary);">局域网访问</h2>
+        </div>
+        <div v-if="sessionState.networkInfo.lan_urls?.length" class="flex flex-col gap-2">
+          <div
+            v-for="item in sessionState.networkInfo.lan_urls"
+            :key="item.url"
+            class="px-3 py-2 rounded-lg flex items-center justify-between gap-2"
+            style="background: var(--bg-canvas); border: 1px solid var(--border-subtle);"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-mono truncate" style="color: var(--text-primary);">{{ item.url }}</div>
+              <div class="text-xs" style="color: var(--text-muted);">{{ item.name }}</div>
+            </div>
+            <button type="button" class="btn-ghost p-1.5 focus-ring shrink-0" @click="copyText(item.url)">
+              <Copy :size="13" />
+            </button>
+          </div>
+        </div>
+        <p v-else class="text-xs m-0" style="color: var(--text-muted);">
+          未检测到可用局域网地址
+        </p>
+      </section>
+
+      <!-- 数据管理 -->
+      <section class="surface-card p-5 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm fw-emphasis" style="color: var(--text-primary);">清空统计与错题本</div>
+          <div class="text-xs mt-0.5" style="color: var(--text-muted);">保留自定义题库，仅重置做题记录</div>
+        </div>
+        <button
+          type="button"
+          class="btn-secondary px-3 py-1.5 text-xs focus-ring shrink-0"
+          style="color: var(--status-danger-fg);"
+          @click="clearDialogOpen = true"
+        >
+          <Trash2 :size="13" />
+          <span>清空记录</span>
+        </button>
+      </section>
+
+      <!-- 开源仓库 -->
+      <section class="surface-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-sm fw-emphasis inline-flex items-center gap-1.5" style="color: var(--text-primary);">
+            <Github :size="15" />
+            <span>开源仓库</span>
+          </div>
+          <div class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">
+            {{ GITHUB_REPO_LABEL }}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            :href="GITHUB_REPO_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary px-3 py-1.5 text-xs focus-ring no-underline"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight :size="12" />
+          </a>
+          <a
+            :href="GITHUB_ISSUES_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost px-2.5 py-1.5 text-xs focus-ring no-underline"
+          >
+            <span>反馈问题</span>
+            <ArrowUpRight :size="12" />
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <ConfirmDialog
+      v-model:open="clearDialogOpen"
+      title="清空作答统计与错题"
+      :message="
         IS_STATIC_MODE
-          ? '管理外观模式与浏览器本地存储数据'
-          : '管理外观模式、当前学习身份与本地持久化数据'
+          ? '确认清空当前浏览器中的错题本与答题统计？自定义题库会保留。'
+          : '确认清空当前账号的错题本与答题统计？历史文件将自动备份，自定义题库会保留。'
       "
-      @back="goBack"
+      confirm-text="确认清空"
+      danger
+      :loading="clearing"
+      @confirm="confirmClearData"
     />
-
-    <n-card size="medium">
-      <n-flex align="center" justify="space-between" :size="12">
-        <n-flex vertical :size="2">
-          <n-text strong>{{ IS_STATIC_MODE ? '数据存储方式' : '当前学习账号' }}</n-text>
-          <n-text v-if="IS_STATIC_MODE" depth="3" style="font-size: 12px">
-            纯前端网页版，所有错题、统计与自定义题库仅保存在当前浏览器 <n-text code>localStorage</n-text> 中
-          </n-text>
-          <n-text v-else depth="3" style="font-size: 12px">
-            存储目录：<n-text code>user_data/{{ state.userId }}/</n-text>
-          </n-text>
-        </n-flex>
-        <n-tag round :bordered="false" type="primary" size="medium">
-          <template #icon>
-            <n-icon :size="14"><PawPrint :stroke-width="2" /></n-icon>
-          </template>
-          {{ IS_STATIC_MODE ? '浏览器本地' : state.userId }}
-        </n-tag>
-      </n-flex>
-    </n-card>
-
-    <n-card size="medium">
-      <n-flex align="center" justify="space-between" :size="12">
-        <n-flex vertical :size="2">
-          <n-text strong>夜猫护眼深色模式</n-text>
-          <n-text depth="3" style="font-size: 12px">
-            也可随时点击顶部导航栏右上角的太阳 / 月亮图标一键切换
-          </n-text>
-        </n-flex>
-        <n-switch :value="state.darkMode" @update:value="toggleDarkMode">
-          <template #checked-icon>
-            <n-icon :component="Moon" />
-          </template>
-          <template #unchecked-icon>
-            <n-icon :component="Sun" />
-          </template>
-        </n-switch>
-      </n-flex>
-    </n-card>
-
-    <n-card size="medium">
-      <n-flex vertical :size="12">
-        <n-flex vertical :size="2">
-          <n-text strong>练习数据重置</n-text>
-          <n-text v-if="IS_STATIC_MODE" depth="3" style="font-size: 12px">
-            清空浏览器中的错题本与历史统计，自定义题库完整保留。
-          </n-text>
-          <n-text v-else depth="3" style="font-size: 12px">
-            清空错题本与历史统计前会自动生成时间戳 <n-text code>.bak</n-text> 备份文件，自定义题库完整保留。
-          </n-text>
-        </n-flex>
-        <n-flex :size="10">
-          <n-button type="error" secondary :loading="busy" @click="confirmClear">
-            <template #icon>
-              <n-icon :size="15"><Trash2 :stroke-width="2" /></n-icon>
-            </template>
-            清理错题本与统计数据
-          </n-button>
-
-          <n-button v-if="!IS_STATIC_MODE" secondary @click="confirmLogout">
-            <template #icon>
-              <n-icon :size="15"><LogOut :stroke-width="2" /></n-icon>
-            </template>
-            退出当前账号 / 切换用户
-          </n-button>
-        </n-flex>
-      </n-flex>
-    </n-card>
-  </n-flex>
+  </AppShell>
 </template>

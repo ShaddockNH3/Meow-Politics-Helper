@@ -20,18 +20,26 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
 
-      - name: Build frontend
+      - name: Verify & build frontend
         working-directory: web
         run: |
-          npm ci
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm lint
+          pnpm test
+          pnpm build
 
       - name: Vet & Test Go (with race detector)
         run: |

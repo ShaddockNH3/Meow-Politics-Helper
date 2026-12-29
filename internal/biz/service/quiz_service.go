@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"sort"
 	"strings"
+	"time"
 
 	"github.com/cloudwego/hertz/pkg/common/hlog"
 
@@ -202,6 +204,78 @@ func (s *QuizService) SubmitIncorrectAnswer(ctx context.Context, req *model.Subm
 		Correct:       correct,
 		CorrectAnswer: correctAnswer,
 		AutoDeleted:   autoDeleted,
+	}, nil
+}
+
+// ListIncorrect 返回用户错题本列表（可选按课程筛选），按时间倒序稳定排列。
+func (s *QuizService) ListIncorrect(ctx context.Context, req *model.ListIncorrectRequest) (*model.ListIncorrectResponse, error) {
+	courseFilter := strings.TrimSpace(req.Course)
+	var targetBanks []*model.Bank
+	if courseFilter != "" {
+		bank, ok := s.banks.GetForUser(req.UserID, courseFilter)
+		if !ok {
+			return nil, model.BadRequestf("未知的题库: %s", courseFilter)
+		}
+		targetBanks = []*model.Bank{bank}
+	} else {
+		banks, err := s.banks.ListForUser(req.UserID)
+		if err != nil {
+			hlog.CtxErrorf(ctx, "用户 %s 加载题库列表失败: %v", req.UserID, err)
+			return nil, model.InternalError("加载题库列表失败", err)
+		}
+		targetBanks = banks
+	}
+
+	type stampedItem struct {
+		ts   time.Time
+		item model.IncorrectListItem
+	}
+	collected := make([]stampedItem, 0)
+	for _, bank := range targetBanks {
+		book, err := s.records.ListIncorrect(req.UserID, bank.Key)
+		if err != nil {
+			hlog.CtxErrorf(ctx, "用户 %s 加载 %s 错题本失败: %v", req.UserID, bank.Key, err)
+			return nil, model.InternalError("加载用户错题本失败", err)
+		}
+		for _, rec := range book {
+			courseKey := rec.Course
+			if courseKey == "" {
+				courseKey = bank.Key
+			}
+			ts := ""
+			if !rec.Timestamp.IsZero() {
+				ts = rec.Timestamp.Format(time.RFC3339)
+			}
+			collected = append(collected, stampedItem{
+				ts: rec.Timestamp,
+				item: model.IncorrectListItem{
+					Course:          courseKey,
+					CourseName:      bank.Name,
+					OriginalChapter: rec.OriginalChapter,
+					ChapterName:     model.ResolveChapterLabel(bank, rec.OriginalChapter),
+					QuestionNumber:  rec.QuestionNumber,
+					QuestionType:    rec.QuestionType,
+					QuestionText:    rec.QuestionText,
+					Options:         rec.Options,
+					CorrectAnswer:   rec.CorrectAnswer,
+					UserAnswer:      rec.UserAnswer,
+					Timestamp:       ts,
+				},
+			})
+		}
+	}
+
+	sort.SliceStable(collected, func(i, j int) bool {
+		return collected[i].ts.After(collected[j].ts)
+	})
+
+	items := make([]model.IncorrectListItem, len(collected))
+	for i := range collected {
+		items[i] = collected[i].item
+	}
+	return &model.ListIncorrectResponse{
+		Items: items,
+		Total: len(items),
 	}, nil
 }
 

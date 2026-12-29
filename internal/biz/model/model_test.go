@@ -69,4 +69,22 @@ func TestIsCorrectAndSelectQuestions(t *testing.T) {
 	if len(all) != 2 || all[0].QuestionText != "Q0" || all[1].QuestionText != "Q1" {
 		t.Fatalf("全选章节顺序不正确: %+v", all)
 	}
+
+	// 回归 P0-1：18 章题库选择章节 "9" 必须仅返回第 9 章，不得误判为全选
+	chapters18 := make(map[string][]Question, 18)
+	for i := 0; i < 18; i++ {
+		key := string(rune('0' + i))
+		if i >= 10 {
+			key = "1" + string(rune('0'+(i-10)))
+		}
+		chapters18[key] = []Question{
+			{QuestionNumber: "1", QuestionText: "CH-" + key, Options: map[string]string{"A": "1", "B": "2"}, CorrectAnswer: "A"},
+		}
+	}
+	bank18 := &Bank{Key: "xigai_test", MaxChapter: 17, Chapters: chapters18}
+	bank18.PopulateIndices()
+	ch9 := SelectQuestions(bank18, []string{"9"}, "sequential")
+	if len(ch9) != 1 || ch9[0].QuestionText != "CH-9" {
+		t.Fatalf("选择章节 9 应仅返回 1 道第 9 章题目，实际返回 %d 题: %+v", len(ch9), ch9)
+	}
 }

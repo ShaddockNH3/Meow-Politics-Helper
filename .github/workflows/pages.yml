@@ -22,18 +22,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Build static web app
         working-directory: web
         run: |
-          npm ci
-          npm run build:pages
+          pnpm install --frozen-lockfile
+          pnpm build:pages
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

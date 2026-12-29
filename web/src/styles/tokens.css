@@ -1,0 +1,82 @@
+/*
+ * Primitive → Semantic 两层 Token 体系
+ * 视觉基线：纯白中性底 × 柔墨炭（Zero-Chroma Paper & Ink, C = 0）
+ * 业务组件禁止直接引用 Primitive Token，统一通过 Semantic Token 消费。
+ */
+:root {
+  /* === Primitive Tokens：零色度中性阶 === */
+  --neutral-0: #ffffff;
+  --neutral-50: oklch(0.99 0 0);
+  --neutral-100: oklch(0.975 0 0);
+  --neutral-150: oklch(0.955 0 0);
+  --ink-900: oklch(0.205 0 0);
+  --ink-soft-50: oklch(0.966 0 0);
+  --ink-600: oklch(0.38 0 0);
+  --ink-800: oklch(0.26 0 0);
+  --ink-950: oklch(0.2 0 0);
+  --ink-active: oklch(0.15 0 0);
+  --ink-ring: oklch(0.26 0 0 / 0.22);
+
+  /* === Primitive Tokens：语义反馈色（仅判分/状态反馈态出现） === */
+  --green-50: oklch(0.962 0.025 148);
+  --green-600: oklch(0.49 0.135 148);
+  --red-50: oklch(0.965 0.018 24);
+  --red-600: oklch(0.5 0.145 24);
+
+  /* === Semantic Tokens：Background / Surface === */
+  --bg-canvas: var(--neutral-50);
+  --bg-sidebar: var(--neutral-100);
+  --bg-card: var(--neutral-0);
+  --bg-control: var(--neutral-150);
+  --bg-selected: var(--ink-soft-50);
+  --bg-hover: oklch(0.205 0 0 / 0.044);
+  --bg-active: oklch(0.205 0 0 / 0.072);
+  --bg-backdrop: rgba(0, 0, 0, 0.24);
+  --bg-track: oklch(0.205 0 0 / 0.08);
+
+  /* === Semantic Tokens：Text === */
+  --text-primary: var(--ink-900);
+  --text-secondary: oklch(0.205 0 0 / 0.72);
+  --text-muted: oklch(0.205 0 0 / 0.5);
+
+  /* === Semantic Tokens：Border === */
+  --border-subtle: oklch(0.205 0 0 / 0.09);
+  --border-dashed: oklch(0.205 0 0 / 0.12);
+  --border-strong: oklch(0.205 0 0 / 0.18);
+
+  /* === Semantic Tokens：Actions & Controls === */
+  --action-primary: var(--ink-800);
+  --action-primary-hover: var(--ink-950);
+  --action-primary-active: var(--ink-active);
+  --action-primary-fg: #fafafa;
+  --action-primary-border: oklch(0.18 0 0 / 0.32);
+  --action-primary-ring: var(--ink-ring);
+  --action-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+  --action-secondary-bg: var(--neutral-0);
+  --action-secondary-hover: var(--neutral-100);
+  --action-secondary-border: oklch(0.205 0 0 / 0.1);
+  --action-secondary-border-hover: oklch(0.205 0 0 / 0.17);
+  --action-secondary-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --control-active: var(--ink-600);
+  --control-off: oklch(0.205 0 0 / 0.16);
+
+  /* === Semantic Tokens：Feedback Status（必须配颜色 + 图标 + 文字三重表达） === */
+  --status-success-bg: var(--green-50);
+  --status-success-fg: var(--green-600);
+  --status-success-border: oklch(0.49 0.135 148 / 0.28);
+  --status-success-ring: oklch(0.49 0.135 148 / 0.14);
+
+  --status-danger-bg: var(--red-50);
+  --status-danger-fg: var(--red-600);
+  --status-danger-border: oklch(0.5 0.145 24 / 0.28);
+  --status-danger-ring: oklch(0.5 0.145 24 / 0.14);
+
+  /* === Elevation & Radius === */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -6px rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 0 0 1px oklch(0.205 0 0 / 0.08), 0 14px 36px -8px rgba(0, 0, 0, 0.12);
+  --radius-card: 14px;
+  --radius-control: 9px;
+  --radius-kbd: 5px;
+}

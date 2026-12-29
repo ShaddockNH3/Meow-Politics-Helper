@@ -35,21 +35,28 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
 
-      - name: Build frontend
+      - name: Build & verify frontend
         working-directory: web
         run: |
-          npm ci
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          pnpm build
 
-      - name: Run tests
-        run: go test ./...
+      - name: Run Go tests
+        run: go test -race ./...
 
   create-release:
     name: Create release
@@ -110,18 +117,23 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Build frontend
         working-directory: web
         run: |
-          npm ci
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm build
 
       - name: Build binary
         env:

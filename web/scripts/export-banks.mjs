@@ -44,7 +44,7 @@ function chapterNamesList(chapterNamesMap, maxChapter) {
 function loadBuiltinDir(dirPath) {
   const metaPath = path.join(dirPath, 'meta.json')
   if (!fs.existsSync(metaPath)) {
-    throw new Error(`缺少 meta.json`)
+    throw new Error('缺少 meta.json')
   }
   const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
   const key = String(meta.key || '').trim()
@@ -85,9 +85,8 @@ function loadBuiltinDir(dirPath) {
     questionCount += list.length
   }
 
-  const chapterNamesMap = meta.chapter_names && typeof meta.chapter_names === 'object'
-    ? meta.chapter_names
-    : {}
+  const chapterNamesMap =
+    meta.chapter_names && typeof meta.chapter_names === 'object' ? meta.chapter_names : {}
 
   return {
     summary: {
@@ -152,7 +151,9 @@ function main() {
   fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2), 'utf8')
 
   const totalQuestions = index.reduce((sum, item) => sum + item.question_count, 0)
-  console.log(`[export-banks] 已导出 ${index.length} 套内置题库（共 ${totalQuestions} 题）-> ${outLabel}`)
+  console.log(
+    `[export-banks] 已导出 ${index.length} 套内置题库（共 ${totalQuestions} 题）-> ${outLabel}`,
+  )
 }
 
 main()
