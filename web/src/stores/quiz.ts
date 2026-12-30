@@ -188,6 +188,9 @@ function writeAllSavedSessions(map: SavedQuizSessionsMap): void {
   }
 }
 
+const lastLocalSavedAtByCourse: Record<string, number> = {}
+const notifiedDivergentSession: Record<string, number> = {}
+
 export function applyRemoteSessionsSnapshot(sessions: SavedQuizSessionsMap): void {
   if (!sessionState.userId) return
   const map = readAllSavedSessions()
@@ -201,28 +204,34 @@ export function applyRemoteSessionsSnapshot(sessions: SavedQuizSessionsMap): voi
   }
   writeAllSavedSessions(map)
 
-  // 若当前正在刷同一门题库且题序一致，无感并入远端新增已答记录（不跳转当前题号）
+  // 若当前正在刷同一门题库：同题序则无感并入远端新增已答记录；异题序且更新则仅轻提示不打断
   const active = map[quizState.courseKey]
-  if (
-    quizState.mode === 'quizMode' &&
-    active &&
-    active.questions.length === quizState.questions.length &&
-    active.questions.every(
-      (q, i) => q.quiz_question_id === quizState.questions[i]?.quiz_question_id,
-    )
-  ) {
-    let added = false
-    for (const [idxStr, rec] of Object.entries(active.answers || {})) {
-      const idx = Number(idxStr)
-      if (!quizState.answers[idx]) {
-        quizState.answers[idx] = rec
-        added = true
+  if (quizState.mode === 'quizMode' && active) {
+    const sameOrder =
+      active.questions.length === quizState.questions.length &&
+      active.questions.every(
+        (q, i) => q.quiz_question_id === quizState.questions[i]?.quiz_question_id,
+      )
+    if (sameOrder) {
+      let added = false
+      for (const [idxStr, rec] of Object.entries(active.answers || {})) {
+        const idx = Number(idxStr)
+        if (!quizState.answers[idx]) {
+          quizState.answers[idx] = rec
+          added = true
+        }
       }
-    }
-    if (added) {
-      const totalAns = Object.keys(quizState.answers).length
-      const totalOk = Object.values(quizState.answers).filter((a) => a.correct).length
-      quizState.results = { answered: totalAns, correct: totalOk }
+      if (added) {
+        const totalAns = Object.keys(quizState.answers).length
+        const totalOk = Object.values(quizState.answers).filter((a) => a.correct).length
+        quizState.results = { answered: totalAns, correct: totalOk }
+      }
+    } else if (
+      (active.savedAt || 0) > (lastLocalSavedAtByCourse[quizState.courseKey] || 0) &&
+      notifiedDivergentSession[quizState.courseKey] !== active.savedAt
+    ) {
+      notifiedDivergentSession[quizState.courseKey] = active.savedAt
+      showToast(`检测到${active.deviceName || '其他设备'}开启了该题库新一轮练习`, 'neutral', 3500)
     }
   }
   sessionExternalVersion.count += 1
@@ -262,6 +271,7 @@ export function saveQuizSession(): void {
   }
   const map = readAllSavedSessions()
   map[quizState.courseKey] = payload
+  lastLocalSavedAtByCourse[quizState.courseKey] = savedAt
   writeAllSavedSessions(map)
   sessionExternalVersion.count += 1
   emitLocalMutation(sessionState.userId, 'session', 'session_update', {
@@ -595,6 +605,7 @@ export async function submitCurrentAnswer(): Promise<void> {
       correct,
       correctAnswer,
       autoDeleted: Boolean(resp.auto_deleted),
+      answeredAt: Date.now(),
     }
 
     const totalAns = Object.keys(quizState.answers).length

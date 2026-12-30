@@ -30,7 +30,7 @@
 喵喵学习小助手（Meow-Politics-Helper）是面向福州大学政治课程与考研政治选择题的刷题工具，内置毛概、习概与 2003–2026 考研政治真题共五套题库。前端基于 Vue 3、TypeScript、Tailwind CSS v4 与 Reka UI（`shadcn-vue` 底座）构建，后端采用 Go 与 CloudWeGo Hertz；同一份题库与界面同时支持 **Cloudflare Workers 一体化在线版（`https://pol-quiz.attilio.cc`）** 和本地单文件服务端运行，并通过 6 位配对码实现全端端到端加密（E2EE）双向同步。
 
 > [!NOTE]
-> 在线网页版（[pol-quiz.attilio.cc](https://pol-quiz.attilio.cc)）无需安装或注册账号，默认将学习数据保存在浏览器本地；如需跨设备或与本地单文件版互通，点击左侧栏底部「配对设备」即可使用 6 位配对码配对同步。
+> 在线网页版（[pol-quiz.attilio.cc](https://pol-quiz.attilio.cc)）无需安装或注册账号，默认将学习数据保存在浏览器本地；如需跨设备或与本地单文件版互通，点击左侧栏底部「设备同步」即可使用 6 位配对码配对同步。
 
 ## 🏗️ 架构概览
 

@@ -197,6 +197,7 @@ export interface AnswerRecord {
   correct: boolean
   correctAnswer: string
   autoDeleted?: boolean
+  answeredAt?: number
 }
 
 export interface QuizPreferences {

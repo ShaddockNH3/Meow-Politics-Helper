@@ -83,14 +83,24 @@ function isSameQuestionSequence(a: SavedQuizSession, b: SavedQuizSession): boole
   return true
 }
 
-function hasExtraAnswerIndices(localSess: SavedQuizSession, remoteSess: SavedQuizSession): boolean {
-  for (const key of Object.keys(remoteSess.answers || {})) {
-    if (!Object.prototype.hasOwnProperty.call(localSess.answers || {}, key)) return true
+function hasExtraOrNewerAnswers(
+  localSess: SavedQuizSession,
+  remoteSess: SavedQuizSession,
+): boolean {
+  const localAnswers = localSess.answers || {}
+  const remoteAnswers = remoteSess.answers || {}
+  for (const [key, remoteRec] of Object.entries(remoteAnswers)) {
+    const idx = Number(key)
+    const localRec = localAnswers[idx]
+    if (!localRec) return true
+    const remoteAt = remoteRec.answeredAt ?? remoteSess.savedAt ?? 0
+    const localAt = localRec.answeredAt ?? localSess.savedAt ?? 0
+    if (remoteAt > localAt) return true
   }
   return false
 }
 
-// 同一题库并发刷题时，若题序一致则按题号并集合并已答记录，避免互相覆盖
+// 同一题库并发刷题时，若题序一致则按单题 answeredAt（缺省回退会话 savedAt）逐题合并
 export function mergeCourseSessions(
   localSess: SavedQuizSession | undefined,
   remoteSess: SavedQuizSession,
@@ -100,9 +110,24 @@ export function mergeCourseSessions(
     return (remoteSess.savedAt || 0) >= (localSess.savedAt || 0) ? remoteSess : localSess
   }
   const remoteNewer = (remoteSess.savedAt || 0) >= (localSess.savedAt || 0)
-  const mergedAnswers = remoteNewer
-    ? { ...(localSess.answers || {}), ...(remoteSess.answers || {}) }
-    : { ...(remoteSess.answers || {}), ...(localSess.answers || {}) }
+  const localAnswers = localSess.answers || {}
+  const remoteAnswers = remoteSess.answers || {}
+  const mergedAnswers: SavedQuizSession['answers'] = {}
+  const allKeys = new Set([...Object.keys(localAnswers), ...Object.keys(remoteAnswers)])
+  for (const key of allKeys) {
+    const idx = Number(key)
+    const localRec = localAnswers[idx]
+    const remoteRec = remoteAnswers[idx]
+    if (localRec && !remoteRec) {
+      mergedAnswers[idx] = localRec
+    } else if (remoteRec && !localRec) {
+      mergedAnswers[idx] = remoteRec
+    } else if (localRec && remoteRec) {
+      const localAt = localRec.answeredAt ?? localSess.savedAt ?? 0
+      const remoteAt = remoteRec.answeredAt ?? remoteSess.savedAt ?? 0
+      mergedAnswers[idx] = remoteAt >= localAt ? remoteRec : localRec
+    }
+  }
   const mergedFlagged = remoteNewer
     ? { ...(localSess.flagged || {}), ...(remoteSess.flagged || {}) }
     : { ...(remoteSess.flagged || {}), ...(localSess.flagged || {}) }
@@ -482,7 +507,7 @@ export function applyRemoteSnapshot(
       const canUnionMerge =
         Boolean(localSess) &&
         isSameQuestionSequence(localSess, remoteSess) &&
-        hasExtraAnswerIndices(localSess, remoteSess)
+        hasExtraOrNewerAnswers(localSess, remoteSess)
       if (remoteTs > localTs || canUnionMerge) {
         const merged = mergeCourseSessions(localSess, remoteSess)
         localMap[courseKey] = merged
@@ -688,7 +713,7 @@ export function applyRemoteOps(
         const canUnionMerge =
           Boolean(localSess && remoteWithMeta) &&
           isSameQuestionSequence(localSess, remoteWithMeta as SavedQuizSession) &&
-          hasExtraAnswerIndices(localSess, remoteWithMeta as SavedQuizSession)
+          hasExtraOrNewerAnswers(localSess, remoteWithMeta as SavedQuizSession)
         if (d.saved_at > localTs || canUnionMerge) {
           meta.sessionSavedAtMap[courseKey] = Math.max(localTs, d.saved_at)
           meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, d.saved_at)

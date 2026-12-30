@@ -439,6 +439,22 @@ export class LocalSyncEngine {
       data: ev.data,
     }
 
+    // 同题库尚未发送的旧 session_update 直接折叠替换为最新一份，节省离线队列体积
+    if (ev.domain === 'session' && ev.action === 'session_update') {
+      const d = ev.data as { course?: string; session?: SavedQuizSession | null }
+      const courseKey = d.course || d.session?.course || ''
+      if (courseKey) {
+        this.outbox = this.outbox.filter((item) => {
+          if (item.payload.domain !== 'session' || item.payload.action !== 'session_update') {
+            return true
+          }
+          const prev = item.payload.data as { course?: string; session?: SavedQuizSession | null }
+          const prevCourse = prev?.course || prev?.session?.course || ''
+          return prevCourse !== courseKey
+        })
+      }
+    }
+
     this.outbox.push({ op_id: opId, payload, created_at: now })
     await this.saveMeta()
     await this.saveOutbox()
@@ -484,8 +500,8 @@ export class LocalSyncEngine {
     try {
       const cfg = this.config
 
-      // 1. 先推送本地 Outbox
-      if (this.outbox.length > 0) {
+      // 1. 循环分批推完本地 Outbox（避免长离线后只推前 50 条）
+      while (this.outbox.length > 0) {
         const batch = this.outbox.slice(0, 50)
         const encryptedOps = await Promise.all(
           batch.map(async (item) => ({

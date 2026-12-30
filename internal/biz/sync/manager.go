@@ -918,8 +918,8 @@ func (m *SyncManager) SyncNow(ctx context.Context, userID string) (*StatusSnapsh
 		m.mu.Unlock()
 	}()
 
-	// 1. 推送 Outbox
-	if len(st.Outbox) > 0 {
+	// 1. 循环分批推送 Outbox（避免长离线后只推前 50 条）
+	for len(st.Outbox) > 0 {
 		batch := st.Outbox
 		if len(batch) > 50 {
 			batch = batch[:50]

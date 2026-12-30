@@ -249,7 +249,7 @@ defineExpose({
           <button type="button" class="nav-row focus-ring" @click="handleOpenPair">
             <span class="inline-flex items-center gap-2 min-w-0">
               <QrCode :size="14" class="shrink-0" />
-              <span class="truncate">配对设备</span>
+              <span class="truncate">设备同步</span>
             </span>
             <span
               v-if="syncState.enabled"
@@ -463,7 +463,7 @@ defineExpose({
             <button type="button" class="nav-row focus-ring" @click="handleOpenPair">
               <span class="inline-flex items-center gap-2 min-w-0">
                 <QrCode :size="14" class="shrink-0" />
-                <span class="truncate">配对设备</span>
+                <span class="truncate">设备同步</span>
               </span>
               <span
                 v-if="syncState.enabled"

@@ -75,7 +75,7 @@ const items = computed<CmdItem[]>(() => {
     },
     {
       id: 'sync-pair',
-      label: '配对设备',
+      label: '设备同步',
       meta: '同步',
       icon: QrCode,
       run: () => {

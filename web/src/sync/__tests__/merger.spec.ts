@@ -230,6 +230,65 @@ describe('sync merger per-course session and guest reconcile', () => {
     expect(merged.results).toEqual({ answered: 4, correct: 3 })
   })
 
+  it('resolves same-question conflicts by per-question answeredAt rather than session savedAt', () => {
+    const baseQs = [0, 1].map((i) => ({
+      quiz_question_id: `q_kaoyan_0_${i}`,
+      display_number: i + 1,
+      course: 'kaoyan_politics',
+      original_chapter: '0',
+      original_question_number: String(i + 1),
+      question_type: '单选题',
+      question_text: `题 ${i + 1}`,
+      options: { A: '1', B: '2' },
+    }))
+    // 本地 Q0 在 t=2000 选 A（对）；远端 Q0 在 t=1000 选 B（错），Q1 在 t=3000 作答导致整份 savedAt=3000 更大
+    const localSess = {
+      course: 'kaoyan_politics',
+      questions: baseQs,
+      index: 0,
+      answers: {
+        0: {
+          selections: ['A'],
+          submitted: true,
+          correct: true,
+          correctAnswer: 'A',
+          answeredAt: 2000,
+        },
+      },
+      results: { answered: 1, correct: 1 },
+      savedAt: 2000,
+    } as unknown as SavedQuizSession
+    const remoteSess = {
+      course: 'kaoyan_politics',
+      questions: baseQs,
+      index: 1,
+      answers: {
+        0: {
+          selections: ['B'],
+          submitted: true,
+          correct: false,
+          correctAnswer: 'A',
+          answeredAt: 1000,
+        },
+        1: {
+          selections: ['A'],
+          submitted: true,
+          correct: true,
+          correctAnswer: 'A',
+          answeredAt: 3000,
+        },
+      },
+      results: { answered: 2, correct: 1 },
+      savedAt: 3000,
+    } as unknown as SavedQuizSession
+
+    const merged = mergeCourseSessions(localSess, remoteSess)
+    expect(merged.answers[0]?.selections).toEqual(['A'])
+    expect(merged.answers[0]?.answeredAt).toBe(2000)
+    expect(merged.answers[1]?.answeredAt).toBe(3000)
+    expect(merged.results).toEqual({ answered: 2, correct: 2 })
+  })
+
   it('reports conflict copy name when custom bank concurrent edits diverge', () => {
     const meta = emptyMetaState()
     const localBanks = {
