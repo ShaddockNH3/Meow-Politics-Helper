@@ -9,7 +9,13 @@ import {
   setIncorrectBook,
 } from '@/api/local/storage'
 import { loadShortcuts, saveShortcuts } from '@/composables/useShortcuts'
-import type { IncorrectRecord, QuestionStat, QuizPreferences, SavedQuizSession } from '@/types/quiz'
+import type {
+  IncorrectRecord,
+  QuestionStat,
+  QuizPreferences,
+  SavedQuizSession,
+  SavedQuizSessionsMap,
+} from '@/types/quiz'
 import type {
   BankDeleteData,
   BankUpsertData,
@@ -20,6 +26,8 @@ import type {
   SessionUpdateData,
   ShortcutsUpdateData,
   StatDeltaData,
+  SyncAction,
+  SyncDomain,
   SyncMetaState,
   SyncOpPayload,
   SyncScopePrefs,
@@ -38,6 +46,7 @@ export function emptyMetaState(): SyncMetaState {
     prefsUpdatedAt: 0,
     shortcutsUpdatedAt: 0,
     sessionSavedAt: 0,
+    sessionSavedAtMap: {},
   }
 }
 
@@ -61,23 +70,69 @@ export interface MergeResult {
   prefsPatch: QuizPreferences | null
   shortcutsPatch: ShortcutsUpdateData['shortcuts'] | null
   sessionPatch: SavedQuizSession | null
+  sessionsPatch: SavedQuizSessionsMap | null
 }
 
-function readLocalSession(userId: string): SavedQuizSession | null {
+function readLocalSessionsMap(userId: string): SavedQuizSessionsMap {
+  const map: SavedQuizSessionsMap = {}
   try {
-    const raw = localStorage.getItem(`quizAppSession:v43:${userId}`)
-    if (!raw) return null
-    return JSON.parse(raw) as SavedQuizSession
+    const raw = localStorage.getItem(`quizAppSessions:v52:${userId}`)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, unknown>
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          const sess = v as SavedQuizSession | null
+          if (
+            sess &&
+            typeof sess.course === 'string' &&
+            Array.isArray(sess.questions) &&
+            sess.questions.length
+          ) {
+            map[k] = sess
+          }
+        }
+      }
+    }
   } catch {
-    return null
+    /* ignore */
   }
+  try {
+    const legacyRaw = localStorage.getItem(`quizAppSession:v43:${userId}`)
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as SavedQuizSession | null
+      if (
+        legacy &&
+        typeof legacy.course === 'string' &&
+        Array.isArray(legacy.questions) &&
+        legacy.questions.length
+      ) {
+        const cur = map[legacy.course]
+        if (!cur || (legacy.savedAt || 0) > (cur.savedAt || 0)) {
+          map[legacy.course] = legacy
+        }
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return map
 }
 
-function writeLocalSession(userId: string, session: SavedQuizSession | null): void {
+function latestSessionFromMap(map: SavedQuizSessionsMap): SavedQuizSession | null {
+  let latest: SavedQuizSession | null = null
+  for (const s of Object.values(map)) {
+    if (!latest || (s.savedAt || 0) > (latest.savedAt || 0)) latest = s
+  }
+  return latest
+}
+
+function writeLocalSessionsMap(userId: string, map: SavedQuizSessionsMap): void {
   try {
-    const key = `quizAppSession:v43:${userId}`
-    if (!session) localStorage.removeItem(key)
-    else localStorage.setItem(key, JSON.stringify(session))
+    localStorage.setItem(`quizAppSessions:v52:${userId}`, JSON.stringify(map))
+    const latest = latestSessionFromMap(map)
+    const legacyKey = `quizAppSession:v43:${userId}`
+    if (!latest) localStorage.removeItem(legacyKey)
+    else localStorage.setItem(legacyKey, JSON.stringify(latest))
   } catch {
     /* ignore */
   }
@@ -96,7 +151,8 @@ export function buildLocalSnapshot(
     if (book.length) incorrectBooks[course] = book
   }
   const customBanks = loadCustomBanksMap(userId)
-  const session = readLocalSession(userId)
+  const sessions = readLocalSessionsMap(userId)
+  const session = latestSessionFromMap(sessions)
   const shortcuts = loadShortcuts(userId)
 
   return {
@@ -110,9 +166,152 @@ export function buildLocalSnapshot(
     custom_banks: customBanks,
     bank_tombstones: meta.bankTombstones,
     session,
+    sessions,
     prefs: { value: prefs, updated_at: meta.prefsUpdatedAt || Date.now() },
     shortcuts: { value: shortcuts, updated_at: meta.shortcutsUpdatedAt || 0 },
   }
+}
+
+export interface PreMergeLocalData {
+  stats: Record<string, QuestionStat>
+  incorrectBooks: Record<string, IncorrectRecord[]>
+  customBanks: ReturnType<typeof loadCustomBanksMap>
+  sessions: SavedQuizSessionsMap
+}
+
+export function capturePreMergeLocalData(userId: string): PreMergeLocalData {
+  const stats = loadStatsMap(userId)
+  const courses = loadIncorrectCoursesIndex(userId)
+  const incorrectBooks: Record<string, IncorrectRecord[]> = {}
+  for (const course of courses) {
+    const book = getIncorrectBook(userId, course)
+    if (book.length) incorrectBooks[course] = book.map((r) => ({ ...r }))
+  }
+  const customBanks = loadCustomBanksMap(userId)
+  const sessions = readLocalSessionsMap(userId)
+  return {
+    stats: structuredClone(stats),
+    incorrectBooks,
+    customBanks: structuredClone(customBanks),
+    sessions: structuredClone(sessions),
+  }
+}
+
+export interface ReconcileOpDraft {
+  domain: SyncDomain
+  action: SyncAction
+  data: unknown
+}
+
+// Guest 首次配对或恢复接入后，计算本机原有历史中云端快照尚缺失的增量，反推回云端防丢数据
+export function buildReconcileOpsAfterPull(
+  preLocal: PreMergeLocalData,
+  remoteSnap: SyncSnapshotPayload | null,
+  scopes: SyncScopePrefs,
+  meta: SyncMetaState,
+): ReconcileOpDraft[] {
+  const drafts: ReconcileOpDraft[] = []
+  const now = Date.now()
+
+  if (scopes.customBanks) {
+    const remoteBanks = remoteSnap?.custom_banks || {}
+    for (const [courseKey, bank] of Object.entries(preLocal.customBanks)) {
+      const localTs = Date.parse(bank?.meta?.updated_at || '') || now
+      const tombTs = meta.bankTombstones[courseKey] || 0
+      if (tombTs > 0 && tombTs >= localTs) continue
+      const remote = remoteBanks[courseKey]
+      const remoteTs = Date.parse(remote?.meta?.updated_at || '') || 0
+      if (!remote || localTs > remoteTs) {
+        drafts.push({
+          domain: 'custom_bank',
+          action: 'bank_upsert',
+          data: {
+            course_key: courseKey,
+            meta: bank.meta,
+            chapters: bank.chapters,
+            updated_at: localTs,
+          } satisfies BankUpsertData,
+        })
+      }
+    }
+  }
+
+  if (scopes.statsAndIncorrect) {
+    const remoteStats = remoteSnap?.stats || {}
+    for (const [statKey, localStat] of Object.entries(preLocal.stats)) {
+      const remote = remoteStats[statKey]
+      const correctDelta = Math.max(
+        0,
+        (localStat.correct_count || 0) - (remote?.correct_count || 0),
+      )
+      const errorDelta = Math.max(0, (localStat.error_count || 0) - (remote?.error_count || 0))
+      if (correctDelta > 0 || errorDelta > 0) {
+        drafts.push({
+          domain: 'stats',
+          action: 'stat_delta',
+          data: {
+            course: localStat.course_key || '',
+            chapter: localStat.original_chapter_key || '',
+            question_number: localStat.original_question_number || '',
+            correct_delta: correctDelta,
+            error_delta: errorDelta,
+            last_answered: localStat.last_answered || new Date(now).toISOString(),
+          } satisfies StatDeltaData,
+        })
+      }
+    }
+
+    for (const [course, localBook] of Object.entries(preLocal.incorrectBooks)) {
+      const remoteBook = remoteSnap?.incorrect_books?.[course] || []
+      const remoteKeys = new Set(
+        remoteBook.map((r) => incorrectItemKey(course, r.original_chapter, r.question_number)),
+      )
+      for (const rec of localBook) {
+        const key = incorrectItemKey(course, rec.original_chapter, rec.question_number)
+        if (remoteKeys.has(key)) continue
+        const recTs = Date.parse(rec.timestamp || '') || now
+        const tombTs = meta.incorrectTombstones[key] || 0
+        if (tombTs > 0 && tombTs >= recTs) continue
+        if (meta.lastClearAt > 0 && recTs <= meta.lastClearAt) continue
+        drafts.push({
+          domain: 'incorrect',
+          action: 'incorrect_upsert',
+          data: {
+            course,
+            record: rec,
+            updated_at: recTs,
+          } satisfies IncorrectUpsertData,
+        })
+      }
+    }
+  }
+
+  if (scopes.session) {
+    const remoteSessions: SavedQuizSessionsMap = {
+      ...(remoteSnap?.sessions || {}),
+    }
+    if (remoteSnap?.session?.course && !remoteSessions[remoteSnap.session.course]) {
+      remoteSessions[remoteSnap.session.course] = remoteSnap.session
+    }
+    for (const [courseKey, localSess] of Object.entries(preLocal.sessions)) {
+      if (!Object.keys(localSess.answers || {}).length) continue
+      const remoteSess = remoteSessions[courseKey]
+      if (!remoteSess || (localSess.savedAt || 0) > (remoteSess.savedAt || 0)) {
+        drafts.push({
+          domain: 'session',
+          action: 'session_update',
+          data: {
+            course: courseKey,
+            session: localSess,
+            saved_at: localSess.savedAt || now,
+            device_name: localSess.deviceName || '',
+          } satisfies SessionUpdateData,
+        })
+      }
+    }
+  }
+
+  return drafts
 }
 
 export function applyRemoteSnapshot(
@@ -127,6 +326,7 @@ export function applyRemoteSnapshot(
     prefsPatch: null,
     shortcutsPatch: null,
     sessionPatch: null,
+    sessionsPatch: null,
   }
   if (!snapshot) return result
 
@@ -220,14 +420,33 @@ export function applyRemoteSnapshot(
     saveCustomBanksMap(userId, localBanks)
   }
 
-  if (scopes.session && snapshot.session) {
-    const remoteTs = snapshot.session.savedAt || 0
-    const localTs = readLocalSession(userId)?.savedAt || meta.sessionSavedAt || 0
-    if (remoteTs > localTs) {
-      writeLocalSession(userId, snapshot.session)
-      meta.sessionSavedAt = remoteTs
+  if (scopes.session) {
+    const remoteMap: SavedQuizSessionsMap = { ...(snapshot.sessions || {}) }
+    if (snapshot.session?.course && !remoteMap[snapshot.session.course]) {
+      remoteMap[snapshot.session.course] = snapshot.session
+    }
+    const localMap = readLocalSessionsMap(userId)
+    meta.sessionSavedAtMap = meta.sessionSavedAtMap || {}
+    let changed = false
+    for (const [courseKey, remoteSess] of Object.entries(remoteMap)) {
+      if (!remoteSess) continue
+      const remoteTs = remoteSess.savedAt || 0
+      const localTs = Math.max(
+        localMap[courseKey]?.savedAt || 0,
+        meta.sessionSavedAtMap[courseKey] || 0,
+      )
+      if (remoteTs > localTs) {
+        localMap[courseKey] = remoteSess
+        meta.sessionSavedAtMap[courseKey] = remoteTs
+        meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, remoteTs)
+        changed = true
+      }
+    }
+    if (changed) {
+      writeLocalSessionsMap(userId, localMap)
       result.sessionDirty = true
-      result.sessionPatch = snapshot.session
+      result.sessionsPatch = localMap
+      result.sessionPatch = latestSessionFromMap(localMap)
     }
   }
 
@@ -261,6 +480,7 @@ export function applyRemoteOps(
     prefsPatch: null,
     shortcutsPatch: null,
     sessionPatch: null,
+    sessionsPatch: null,
   }
   const appliedSet = new Set(meta.appliedStatOps)
 
@@ -400,15 +620,31 @@ export function applyRemoteOps(
 
     if (op.domain === 'session' && op.action === 'session_update' && scopes.session) {
       const d = op.data as SessionUpdateData
-      const localTs = readLocalSession(userId)?.savedAt || meta.sessionSavedAt || 0
-      if (d.saved_at > localTs) {
-        meta.sessionSavedAt = d.saved_at
-        const nextSession = d.session
-          ? { ...d.session, savedAt: d.saved_at, deviceName: d.device_name || d.session.deviceName }
-          : null
-        writeLocalSession(userId, nextSession)
-        result.sessionDirty = true
-        result.sessionPatch = nextSession
+      const courseKey = d.course || d.session?.course || ''
+      const localMap = readLocalSessionsMap(userId)
+      meta.sessionSavedAtMap = meta.sessionSavedAtMap || {}
+      if (courseKey) {
+        const localTs = Math.max(
+          localMap[courseKey]?.savedAt || 0,
+          meta.sessionSavedAtMap[courseKey] || 0,
+        )
+        if (d.saved_at > localTs) {
+          meta.sessionSavedAtMap[courseKey] = d.saved_at
+          meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, d.saved_at)
+          if (d.session) {
+            localMap[courseKey] = {
+              ...d.session,
+              savedAt: d.saved_at,
+              deviceName: d.device_name || d.session.deviceName,
+            }
+          } else {
+            delete localMap[courseKey]
+          }
+          writeLocalSessionsMap(userId, localMap)
+          result.sessionDirty = true
+          result.sessionsPatch = localMap
+          result.sessionPatch = latestSessionFromMap(localMap)
+        }
       }
       continue
     }

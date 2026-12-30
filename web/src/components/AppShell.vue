@@ -3,7 +3,7 @@ import { IS_STATIC_MODE } from '@/api'
 import { GITHUB_REPO_URL } from '@/constants/links'
 import { useViewport } from '@/composables/useViewport'
 import { coursesState, totalIncorrectCount } from '@/stores/courses'
-import { quizState, startCourseSession } from '@/stores/quiz'
+import { openCourseWithPrompt, quizState } from '@/stores/quiz'
 import { openPairDialog, syncState } from '@/stores/sync'
 import { logout, popOverlay, pushOverlay, sessionState, showToast } from '@/stores/session'
 import {
@@ -111,8 +111,7 @@ function go(name: string) {
 
 async function openCourse(courseKey: string) {
   closeDrawers()
-  const ok = await startCourseSession(courseKey, { mode: 'quizMode' })
-  if (ok) void router.push({ name: 'quiz', params: { course: courseKey } })
+  await openCourseWithPrompt(courseKey, router)
 }
 
 async function shareLink() {

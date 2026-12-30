@@ -50,9 +50,10 @@ type SyncManager struct {
 	mu           sync.Mutex
 	states       map[string]*SyncState
 	phase        map[string]string
-	hostPairs    map[string]*pendingHostPair
-	guestPairs   map[string]*pendingGuestPair
-	pushTimers   map[string]*time.Timer
+	hostPairs       map[string]*pendingHostPair
+	guestPairs      map[string]*pendingGuestPair
+	lastInitialSnap map[string]*SyncSnapshotPayload
+	pushTimers      map[string]*time.Timer
 	stopCh       chan struct{}
 	stopOnce     sync.Once
 }
@@ -69,6 +70,7 @@ func NewManager(store *repo.FileStore, banks *repo.BankRepo, records *repo.Recor
 		phase:            make(map[string]string),
 		hostPairs:        make(map[string]*pendingHostPair),
 		guestPairs:       make(map[string]*pendingGuestPair),
+		lastInitialSnap:  make(map[string]*SyncSnapshotPayload),
 		pushTimers:       make(map[string]*time.Timer),
 		stopCh:           make(chan struct{}),
 	}
@@ -147,6 +149,8 @@ func newEmptyState() *SyncState {
 		IncorrectTimestamps: make(map[string]int64),
 		IncorrectTombstones: make(map[string]int64),
 		BankTombstones:      make(map[string]int64),
+		SessionSavedAtMap:   make(map[string]int64),
+		SessionsCache:       make(map[string]json.RawMessage),
 	}
 }
 
@@ -159,6 +163,12 @@ func ensureStateMaps(st *SyncState) {
 	}
 	if st.BankTombstones == nil {
 		st.BankTombstones = make(map[string]int64)
+	}
+	if st.SessionSavedAtMap == nil {
+		st.SessionSavedAtMap = make(map[string]int64)
+	}
+	if st.SessionsCache == nil {
+		st.SessionsCache = make(map[string]json.RawMessage)
 	}
 	if st.Outbox == nil {
 		st.Outbox = []OutboxItem{}
@@ -375,13 +385,19 @@ func (m *SyncManager) RecoverWithCode(ctx context.Context, userID, recoveryCode,
 	st.DeviceName = name
 	st.DeviceToken = resp.DeviceToken
 
+	preLocal := m.capturePreLocalData(userID)
 	m.mu.Lock()
 	m.states[userID] = st
+	delete(m.lastInitialSnap, userID)
 	m.mu.Unlock()
 	if err := m.saveState(userID, st); err != nil {
 		return nil, err
 	}
-	return m.SyncNow(ctx, userID)
+	if _, err := m.SyncNow(ctx, userID); err != nil {
+		return nil, err
+	}
+	m.reconcileAndPushPreLocal(ctx, userID, preLocal)
+	return m.GetStatus(ctx, userID)
 }
 
 // UpdateConfig 更新同步服务地址或分项开关。
@@ -550,12 +566,15 @@ func (m *SyncManager) PairStatus(ctx context.Context, userID, role, code, secret
 			next.DeviceID = gp.DeviceID
 			next.DeviceName = gp.DeviceName
 			next.DeviceToken = res.GuestToken
+			preLocal := m.capturePreLocalData(userID)
 			m.mu.Lock()
 			m.states[userID] = next
 			delete(m.guestPairs, code)
+			delete(m.lastInitialSnap, userID)
 			m.mu.Unlock()
 			_ = m.saveState(userID, next)
 			_, _ = m.SyncNow(ctx, userID)
+			m.reconcileAndPushPreLocal(ctx, userID, preLocal)
 			return &PairGuestState{Status: "approved", Code: code, GuestSecret: secret}, nil
 		}
 		if res.Status == "rejected" || res.Status == "expired" {
@@ -847,6 +866,7 @@ func (m *SyncManager) uploadSnapshot(ctx context.Context, userID string, st *Syn
 		CustomBanks:         customMap,
 		BankTombstones:      st.BankTombstones,
 		Session:             st.SessionCache,
+		Sessions:            st.SessionsCache,
 	}
 	if len(st.PrefsCache) > 0 {
 		snap.Prefs = &struct {
@@ -950,6 +970,10 @@ func (m *SyncManager) SyncNow(ctx context.Context, userID string) (*StatusSnapsh
 		if pull.Snapshot != nil && st.LastSeq == 0 {
 			var snap SyncSnapshotPayload
 			if decErr := DecryptVaultData(st.VaultID, st.VaultKey, pull.Snapshot.Ciphertext, &snap); decErr == nil {
+				m.mu.Lock()
+				snapCopy := snap
+				m.lastInitialSnap[userID] = &snapCopy
+				m.mu.Unlock()
 				m.applySnapshot(userID, st, &snap)
 				if pull.Snapshot.BaseSeq > st.LastSeq {
 					st.LastSeq = pull.Snapshot.BaseSeq
@@ -1060,6 +1084,180 @@ func (m *SyncManager) applySnapshot(userID string, st *SyncState, snap *SyncSnap
 					Chapters: bank.Chapters,
 				})
 			}
+		}
+	}
+
+	if st.Scopes.Session {
+		ensureStateMaps(st)
+		remoteMap := make(map[string]json.RawMessage, len(snap.Sessions)+1)
+		for k, raw := range snap.Sessions {
+			remoteMap[k] = raw
+		}
+		if len(snap.Session) > 0 && string(snap.Session) != "null" {
+			var meta struct {
+				Course  string `json:"course"`
+				SavedAt int64  `json:"savedAt"`
+			}
+			if json.Unmarshal(snap.Session, &meta) == nil && meta.Course != "" {
+				if _, ok := remoteMap[meta.Course]; !ok {
+					remoteMap[meta.Course] = snap.Session
+				}
+			}
+		}
+		for courseKey, raw := range remoteMap {
+			var meta struct {
+				SavedAt int64 `json:"savedAt"`
+			}
+			if json.Unmarshal(raw, &meta) != nil {
+				continue
+			}
+			if meta.SavedAt > st.SessionSavedAtMap[courseKey] {
+				st.SessionSavedAtMap[courseKey] = meta.SavedAt
+				st.SessionsCache[courseKey] = raw
+			}
+			if meta.SavedAt > st.SessionSavedAt {
+				st.SessionSavedAt = meta.SavedAt
+				st.SessionCache = raw
+			}
+		}
+	}
+}
+
+type preLocalData struct {
+	stats          map[string]model.QuestionStat
+	incorrectBooks map[string][]model.IncorrectQuestion
+	customBanks    map[string]*model.CustomBankPayload
+}
+
+func (m *SyncManager) capturePreLocalData(userID string) preLocalData {
+	stats, _ := m.records.LoadStatsSnapshot(userID)
+	incorrectBooks, _ := m.records.ListAllIncorrectBooks(userID)
+	customBanks, _ := m.banks.ListCustomPayloadsForSync(userID)
+	return preLocalData{
+		stats:          stats,
+		incorrectBooks: incorrectBooks,
+		customBanks:    customBanks,
+	}
+}
+
+// reconcileAndPushPreLocal 在 Guest 首次配对或恢复接入拉取远端快照后，将本机原有但云端缺失的数据反推回云端。
+func (m *SyncManager) reconcileAndPushPreLocal(ctx context.Context, userID string, pre preLocalData) {
+	st, err := m.loadState(userID)
+	if err != nil || !st.Enabled {
+		return
+	}
+	m.mu.Lock()
+	remoteSnap := m.lastInitialSnap[userID]
+	delete(m.lastInitialSnap, userID)
+	m.mu.Unlock()
+
+	now := time.Now().UnixMilli()
+	enqueued := 0
+
+	if st.Scopes.CustomBanks {
+		for courseKey, bank := range pre.customBanks {
+			if bank == nil {
+				continue
+			}
+			localTs := parseTimeMs(bank.Meta.UpdatedAt)
+			if localTs == 0 {
+				localTs = now
+			}
+			if tomb := st.BankTombstones[courseKey]; tomb > 0 && tomb >= localTs {
+				continue
+			}
+			var remoteTs int64
+			hasRemote := false
+			if remoteSnap != nil {
+				if rb, ok := remoteSnap.CustomBanks[courseKey]; ok {
+					hasRemote = true
+					remoteTs = parseTimeMs(rb.Meta.UpdatedAt)
+				}
+			}
+			if !hasRemote || localTs > remoteTs {
+				m.enqueue(userID, "custom_bank", "bank_upsert", BankUpsertData{
+					CourseKey: courseKey,
+					Meta:      bank.Meta,
+					Chapters:  bank.Chapters,
+					UpdatedAt: localTs,
+				}, nil)
+				enqueued++
+			}
+		}
+	}
+
+	if st.Scopes.StatsAndIncorrect {
+		for statKey, localStat := range pre.stats {
+			var remoteC, remoteE int
+			if remoteSnap != nil {
+				if rs, ok := remoteSnap.Stats[statKey]; ok {
+					remoteC = rs.CorrectCount
+					remoteE = rs.ErrorCount
+				}
+			}
+			dc := localStat.CorrectCount - remoteC
+			de := localStat.ErrorCount - remoteE
+			if dc < 0 {
+				dc = 0
+			}
+			if de < 0 {
+				de = 0
+			}
+			if dc > 0 || de > 0 {
+				lastAns := ""
+				if !localStat.LastAnswered.IsZero() {
+					lastAns = localStat.LastAnswered.UTC().Format(time.RFC3339Nano)
+				}
+				m.enqueue(userID, "stats", "stat_delta", StatDeltaData{
+					Course:         localStat.CourseKey,
+					Chapter:        localStat.OriginalChapterKey,
+					QuestionNumber: localStat.OriginalQuestionNumber,
+					CorrectDelta:   dc,
+					ErrorDelta:     de,
+					LastAnswered:   lastAns,
+				}, func(s *SyncState, opID string, _ int64) {
+					s.AppliedStatOps = append(s.AppliedStatOps, opID)
+				})
+				enqueued++
+			}
+		}
+
+		for course, book := range pre.incorrectBooks {
+			remoteSet := make(map[string]bool)
+			if remoteSnap != nil {
+				for _, r := range remoteSnap.IncorrectBooks[course] {
+					remoteSet[incorrectKey(course, r.OriginalChapter, r.QuestionNumber)] = true
+				}
+			}
+			for _, rec := range book {
+				k := incorrectKey(course, rec.OriginalChapter, rec.QuestionNumber)
+				if remoteSet[k] {
+					continue
+				}
+				recTs := rec.Timestamp.UnixMilli()
+				if recTs <= 0 {
+					recTs = now
+				}
+				if tomb := st.IncorrectTombstones[k]; tomb > 0 && tomb >= recTs {
+					continue
+				}
+				if st.LastClearAt > 0 && recTs <= st.LastClearAt {
+					continue
+				}
+				m.enqueue(userID, "incorrect", "incorrect_upsert", IncorrectUpsertData{
+					Course:    course,
+					Record:    rec,
+					UpdatedAt: recTs,
+				}, nil)
+				enqueued++
+			}
+		}
+	}
+
+	if enqueued > 0 {
+		_, _ = m.SyncNow(ctx, userID)
+		if st2, loadErr := m.loadState(userID); loadErr == nil && st2.Enabled {
+			_ = m.uploadSnapshot(ctx, userID, st2, st2.LastSeq)
 		}
 	}
 }
@@ -1192,12 +1390,35 @@ func (m *SyncManager) applyOp(userID string, st *SyncState, op *RawSyncOpPayload
 
 	case "session":
 		var d struct {
+			Course  string          `json:"course"`
 			Session json.RawMessage `json:"session"`
 			SavedAt int64           `json:"saved_at"`
 		}
-		if json.Unmarshal(op.Data, &d) == nil && d.SavedAt > st.SessionSavedAt {
-			st.SessionSavedAt = d.SavedAt
-			st.SessionCache = d.Session
+		if json.Unmarshal(op.Data, &d) == nil {
+			ensureStateMaps(st)
+			courseKey := d.Course
+			if courseKey == "" && len(d.Session) > 0 && string(d.Session) != "null" {
+				var sMeta struct {
+					Course string `json:"course"`
+				}
+				if json.Unmarshal(d.Session, &sMeta) == nil {
+					courseKey = sMeta.Course
+				}
+			}
+			if courseKey != "" {
+				if d.SavedAt > st.SessionSavedAtMap[courseKey] {
+					st.SessionSavedAtMap[courseKey] = d.SavedAt
+					if len(d.Session) == 0 || string(d.Session) == "null" {
+						delete(st.SessionsCache, courseKey)
+					} else {
+						st.SessionsCache[courseKey] = d.Session
+					}
+				}
+			}
+			if d.SavedAt > st.SessionSavedAt {
+				st.SessionSavedAt = d.SavedAt
+				st.SessionCache = d.Session
+			}
 		}
 	case "prefs":
 		var d struct {

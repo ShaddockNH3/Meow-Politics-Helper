@@ -1,7 +1,7 @@
 import { IS_STATIC_MODE, api } from '@/api'
 import { saveShortcuts } from '@/composables/useShortcuts'
 import { refreshCourses } from '@/stores/courses'
-import { applyRemoteSessionSnapshot } from '@/stores/quiz'
+import { applyRemoteSessionSnapshot, applyRemoteSessionsSnapshot } from '@/stores/quiz'
 import { applyRemotePreferences, sessionState } from '@/stores/session'
 import { LocalSyncEngine, detectDefaultDeviceName } from '@/sync/engine'
 import { testSyncConnection } from '@/sync/transport'
@@ -43,6 +43,9 @@ const localEngine = new LocalSyncEngine({
   },
   onSessionPatch(session) {
     applyRemoteSessionSnapshot(session)
+  },
+  onSessionsPatch(sessions) {
+    applyRemoteSessionsSnapshot(sessions)
   },
   onPrefsPatch(prefs) {
     applyRemotePreferences(prefs)

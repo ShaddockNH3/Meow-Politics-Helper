@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import AppSwitch from '@/components/ui/AppSwitch.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {
   accuracyPercent,
   answeredCount,
   correctCount,
+  hasActiveQuizProgress,
   jumpToQuestion,
   progressBarWidth,
   progressLabel,
@@ -13,7 +15,8 @@ import {
   wrongCount,
 } from '@/stores/quiz'
 import { sessionState, updatePreferences } from '@/stores/session'
-import { computed, watch } from 'vue'
+import { RotateCcw } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
 
 const emit = defineEmits<{
   jump: []
@@ -81,8 +84,11 @@ function handleJump(idx: number) {
   emit('jump')
 }
 
-async function setOrder(order: 'sequential' | 'random') {
-  if (quizState.order === order) return
+const orderConfirmOpen = ref(false)
+const pendingOrder = ref<'sequential' | 'random' | null>(null)
+const restartConfirmOpen = ref(false)
+
+async function applyOrder(order: 'sequential' | 'random') {
   quizState.order = order
   if (quizState.mode !== 'incorrectReview' && quizState.courseKey) {
     await startCourseSession(quizState.courseKey, {
@@ -91,6 +97,34 @@ async function setOrder(order: 'sequential' | 'random') {
       order,
     })
   }
+}
+
+async function setOrder(order: 'sequential' | 'random') {
+  if (quizState.order === order) return
+  if (hasActiveQuizProgress.value) {
+    pendingOrder.value = order
+    orderConfirmOpen.value = true
+    return
+  }
+  await applyOrder(order)
+}
+
+async function confirmOrderChange() {
+  orderConfirmOpen.value = false
+  if (pendingOrder.value) {
+    await applyOrder(pendingOrder.value)
+    pendingOrder.value = null
+  }
+}
+
+async function confirmRestart() {
+  restartConfirmOpen.value = false
+  if (!quizState.courseKey) return
+  await startCourseSession(quizState.courseKey, {
+    mode: 'quizMode',
+    chapters: quizState.selectedChapters,
+    order: quizState.order,
+  })
 }
 </script>
 
@@ -276,6 +310,35 @@ async function setOrder(order: 'sequential' | 'random') {
           </button>
         </div>
       </div>
+
+      <button
+        v-if="hasActiveQuizProgress"
+        type="button"
+        class="btn-ghost w-full justify-center py-1.5 text-xs focus-ring"
+        style="color: var(--text-muted);"
+        @click="restartConfirmOpen = true"
+      >
+        <RotateCcw :size="12" />
+        <span>重新开始本轮</span>
+      </button>
     </section>
+
+    <ConfirmDialog
+      v-model:open="orderConfirmOpen"
+      title="覆盖当前进度"
+      :message="`切换题目顺序将重新开始本轮练习，并覆盖当前已答 ${answeredCount} / ${totalCount} 题的进度，是否继续？`"
+      confirm-text="继续切换"
+      danger
+      @confirm="confirmOrderChange"
+    />
+
+    <ConfirmDialog
+      v-model:open="restartConfirmOpen"
+      title="重新开始本轮"
+      :message="`确定清空当前已答 ${answeredCount} / ${totalCount} 题的进度并重新开始？`"
+      confirm-text="重新开始"
+      danger
+      @confirm="confirmRestart"
+    />
   </div>
 </template>

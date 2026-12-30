@@ -3,6 +3,7 @@ package repo
 import (
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -59,6 +60,9 @@ func TestBuiltinBanksRealDirectory(t *testing.T) {
 	}
 	if !model.IsCorrect(ky.Chapters["23"][15], "E, C, B, A") {
 		t.Fatalf("五选多选题判分异常: want=%q", ky.Chapters["23"][15].CorrectAnswer)
+	}
+	if ky.Chapters["0"][0].Options["A"] != "①②③" || strings.Contains(ky.Chapters["0"][0].QuestionText, "xyz") {
+		t.Fatalf("2026 年第 1 题圈号异常: text=%q optA=%q", ky.Chapters["0"][0].QuestionText, ky.Chapters["0"][0].Options["A"])
 	}
 }
 

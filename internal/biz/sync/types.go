@@ -55,10 +55,12 @@ type SyncState struct {
 	LastClearAt         int64             `json:"last_clear_at"`
 	PrefsUpdatedAt      int64             `json:"prefs_updated_at"`
 	ShortcutsUpdatedAt  int64             `json:"shortcuts_updated_at"`
-	SessionSavedAt      int64             `json:"session_saved_at"`
-	PrefsCache          json.RawMessage   `json:"prefs_cache,omitempty"`
-	ShortcutsCache      json.RawMessage   `json:"shortcuts_cache,omitempty"`
-	SessionCache        json.RawMessage   `json:"session_cache,omitempty"`
+	SessionSavedAt      int64                       `json:"session_saved_at"`
+	SessionSavedAtMap   map[string]int64            `json:"session_saved_at_map,omitempty"`
+	PrefsCache          json.RawMessage             `json:"prefs_cache,omitempty"`
+	ShortcutsCache      json.RawMessage             `json:"shortcuts_cache,omitempty"`
+	SessionCache        json.RawMessage             `json:"session_cache,omitempty"`
+	SessionsCache       map[string]json.RawMessage  `json:"sessions_cache,omitempty"`
 }
 
 // DeviceInfo 表示云端返回的关联设备摘要。
@@ -166,6 +168,7 @@ type SyncSnapshotPayload struct {
 	CustomBanks         map[string]SnapshotCustomBank        `json:"custom_banks"`
 	BankTombstones      map[string]int64                     `json:"bank_tombstones"`
 	Session             json.RawMessage                      `json:"session"`
+	Sessions            map[string]json.RawMessage           `json:"sessions,omitempty"`
 	Prefs               *struct {
 		Value     json.RawMessage `json:"value"`
 		UpdatedAt int64           `json:"updated_at"`

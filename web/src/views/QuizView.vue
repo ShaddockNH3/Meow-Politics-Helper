@@ -9,9 +9,12 @@ import { useSwipe } from '@/composables/useSwipe'
 import { useViewport } from '@/composables/useViewport'
 import { coursesState, refreshCourses } from '@/stores/courses'
 import {
+  answeredCount,
   currentAnswer,
   currentQuestion,
   finishQuizSession,
+  getCourseResumeSummary,
+  hasActiveQuizProgress,
   hideQuickAnswer,
   isCurrentRevealed,
   isLastQuestion,
@@ -21,6 +24,7 @@ import {
   progressBarWidth,
   progressLabel,
   quizState,
+  resumeSavedSession,
   revealQuickAnswer,
   startCourseSession,
   submitCurrentAnswer,
@@ -51,6 +55,8 @@ const swipeRef = ref<HTMLElement | null>(null)
 
 const chapterDialogOpen = ref(false)
 const draftChapters = ref<string[]>([])
+const chapterConfirmOpen = ref(false)
+const pendingChapters = ref<string[]>([])
 const finishConfirmOpen = ref(false)
 
 const currentCourseObj = computed(
@@ -87,6 +93,9 @@ async function ensureQuizLoaded() {
   }
   const routeCourse = String(route.params.course || '').trim()
   if (routeCourse && routeCourse !== quizState.courseKey) {
+    if (getCourseResumeSummary(routeCourse) && resumeSavedSession(routeCourse)) {
+      return
+    }
     const ok = await startCourseSession(routeCourse, { mode: 'quizMode' })
     if (!ok) void router.replace({ name: 'overview' })
   } else if (!quizState.questions.length) {
@@ -108,6 +117,9 @@ watch(
   (val) => {
     const course = String(val || '').trim()
     if (course && course !== quizState.courseKey) {
+      if (getCourseResumeSummary(course) && resumeSavedSession(course)) {
+        return
+      }
       void startCourseSession(course, { mode: 'quizMode' })
     }
   },
@@ -153,6 +165,11 @@ async function applyChapterFilter() {
   chapterDialogOpen.value = false
   const next =
     draftChapters.value.length === chapterList.value.length ? ['all'] : [...draftChapters.value]
+  if (hasActiveQuizProgress.value) {
+    pendingChapters.value = next
+    chapterConfirmOpen.value = true
+    return
+  }
   await startCourseSession(quizState.courseKey, {
     mode: quizState.mode === 'quickReview' ? 'quickReview' : 'quizMode',
     chapters: next,
@@ -160,8 +177,21 @@ async function applyChapterFilter() {
   })
 }
 
+async function confirmChapterOverwrite() {
+  chapterConfirmOpen.value = false
+  if (!quizState.courseKey || !pendingChapters.value.length) return
+  await startCourseSession(quizState.courseKey, {
+    mode: 'quizMode',
+    chapters: pendingChapters.value,
+    order: quizState.order,
+  })
+}
+
 async function switchMode(target: 'quizMode' | 'quickReview') {
   if (quizState.mode === target || !quizState.courseKey) return
+  if (target === 'quizMode' && getCourseResumeSummary(quizState.courseKey)) {
+    if (resumeSavedSession(quizState.courseKey)) return
+  }
   await startCourseSession(quizState.courseKey, {
     mode: target,
     chapters: quizState.selectedChapters,
@@ -651,6 +681,16 @@ function onKeydown(e: KeyboardEvent) {
         </button>
       </template>
     </AppDialog>
+
+    <!-- 更改章节覆盖确认 -->
+    <ConfirmDialog
+      v-model:open="chapterConfirmOpen"
+      title="覆盖当前进度"
+      :message="`更改章节将覆盖当前已答 ${answeredCount} / ${totalCount} 题的进度，是否继续？`"
+      confirm-text="继续更改"
+      danger
+      @confirm="confirmChapterOverwrite"
+    />
 
     <!-- 结束练习二次确认 -->
     <ConfirmDialog

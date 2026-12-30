@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppShell from '@/components/AppShell.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {
   builtinCourses,
   coursesState,
@@ -10,7 +11,9 @@ import {
 } from '@/stores/courses'
 import {
   clearSavedSession,
-  getResumeSummary,
+  getCourseResumeSummary,
+  listResumeSummaries,
+  openCourseWithPrompt,
   resumeSavedSession,
   sessionExternalVersion,
   startCourseSession,
@@ -22,10 +25,17 @@ import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const resumeInfo = ref<ResumeSummary | null>(null)
+const resumeList = ref<ResumeSummary[]>([])
+const discardTarget = ref<ResumeSummary | null>(null)
+const discardOpen = ref(false)
 
 function syncResume() {
-  resumeInfo.value = getResumeSummary()
+  resumeList.value = listResumeSummaries()
+}
+
+function progressOf(courseKey: string) {
+  void sessionExternalVersion.count
+  return getCourseResumeSummary(courseKey)
 }
 
 function formatRelativeTime(ts: number): string {
@@ -47,20 +57,33 @@ onMounted(async () => {
   syncResume()
 })
 
-function handleResume() {
-  if (resumeSavedSession()) {
-    void router.push({ name: 'quiz' })
+function handleResume(courseKey: string) {
+  if (resumeSavedSession(courseKey)) {
+    void router.push({ name: 'quiz', params: { course: courseKey } })
   } else {
     syncResume()
   }
 }
 
-function handleDiscardResume() {
-  clearSavedSession()
+function askDiscardResume(item: ResumeSummary) {
+  discardTarget.value = item
+  discardOpen.value = true
+}
+
+function confirmDiscardResume() {
+  if (discardTarget.value) {
+    clearSavedSession(discardTarget.value.course)
+  }
+  discardOpen.value = false
+  discardTarget.value = null
   syncResume()
 }
 
 async function beginQuiz(courseKey: string, mode: 'quizMode' | 'quickReview') {
+  if (mode === 'quizMode') {
+    await openCourseWithPrompt(courseKey, router)
+    return
+  }
   const ok = await startCourseSession(courseKey, { mode })
   if (ok) void router.push({ name: 'quiz', params: { course: courseKey } })
 }
@@ -78,34 +101,46 @@ async function beginIncorrect(courseKey: string) {
     </template>
 
     <div class="w-full max-w-[760px] mx-auto px-4 sm:px-7 py-6 sm:py-8 flex flex-col gap-6">
-      <!-- 未完成会话恢复条（含课程名、进度、保存时间） -->
-      <section
-        v-if="resumeInfo"
-        class="surface-card px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
-      >
-        <div class="min-w-0">
-          <div class="text-sm fw-emphasis truncate" style="color: var(--text-primary);">
-            继续练习：{{ resumeInfo.courseName }}
-          </div>
-          <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
-            <span v-if="resumeInfo.deviceName">来自 {{ resumeInfo.deviceName }} · </span>
-            已答 {{ resumeInfo.answered }} / {{ resumeInfo.total }} 题 · {{ formatRelativeTime(resumeInfo.savedAt) }}
-          </div>
+      <!-- 未完成会话恢复列表（按题库独立维护） -->
+      <section v-if="resumeList.length" class="flex flex-col gap-2">
+        <div class="px-0.5 flex items-center justify-between">
+          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">
+            继续练习{{ resumeList.length > 1 ? `（${resumeList.length}）` : '' }}
+          </h2>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            class="btn-ghost px-2.5 py-1.5 text-xs focus-ring"
-            title="丢弃未完成进度"
-            @click="handleDiscardResume"
+        <div class="surface-card overflow-hidden">
+          <div
+            v-for="(item, idx) in resumeList"
+            :key="item.course"
+            class="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+            :class="idx > 0 ? 'hairline-t' : ''"
           >
-            <Trash2 :size="13" />
-            <span>丢弃</span>
-          </button>
-          <button type="button" class="btn-primary px-3.5 py-1.5 text-xs focus-ring" @click="handleResume">
-            <span>继续</span>
-            <ArrowRight :size="13" />
-          </button>
+            <div class="min-w-0">
+              <div class="text-sm fw-emphasis truncate" style="color: var(--text-primary);">
+                {{ item.courseName }}
+              </div>
+              <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
+                <span v-if="item.chapterLabel">{{ item.chapterLabel }} · </span>
+                <span v-if="item.deviceName">来自 {{ item.deviceName }} · </span>
+                已答 {{ item.answered }} / {{ item.total }} 题 · {{ formatRelativeTime(item.savedAt) }}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                class="btn-ghost px-2.5 py-1.5 text-xs focus-ring"
+                title="丢弃未完成进度"
+                @click="askDiscardResume(item)"
+              >
+                <Trash2 :size="13" />
+                <span>丢弃</span>
+              </button>
+              <button type="button" class="btn-primary px-3.5 py-1.5 text-xs focus-ring" @click="handleResume(item.course)">
+                <span>继续</span>
+                <ArrowRight :size="13" />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -134,16 +169,23 @@ async function beginIncorrect(courseKey: string) {
         </div>
       </section>
 
-      <!-- 内置题库 -->
-      <section class="flex flex-col gap-2.5">
+      <!-- 自定义题库（置顶于内置题库之前，方便第一时间看到新增题库） -->
+      <section v-if="customCourses.length" class="flex flex-col gap-2.5">
         <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">内置题库</h2>
+          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">自定义题库</h2>
+          <button
+            type="button"
+            class="btn-ghost px-2 py-0.5 text-xs focus-ring"
+            @click="router.push({ name: 'banks' })"
+          >
+            管理
+          </button>
         </div>
         <div class="surface-card overflow-hidden">
           <div
-            v-for="(course, idx) in builtinCourses"
+            v-for="(course, idx) in customCourses"
             :key="course.key"
-            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             :class="idx > 0 ? 'hairline-t' : ''"
           >
             <div class="flex items-center gap-3 min-w-0">
@@ -154,13 +196,15 @@ async function beginIncorrect(courseKey: string) {
                 </div>
                 <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
                   {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
+                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
+                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
+                  </span>
                   <span v-if="course.incorrect_count > 0" style="color: var(--status-danger-fg);">
                     · 错题 {{ course.incorrect_count }}
                   </span>
                 </div>
               </div>
             </div>
-
             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               <button
                 v-if="course.incorrect_count > 0"
@@ -193,23 +237,16 @@ async function beginIncorrect(courseKey: string) {
         </div>
       </section>
 
-      <!-- 自定义题库 -->
-      <section v-if="customCourses.length" class="flex flex-col gap-2.5">
+      <!-- 内置题库 -->
+      <section class="flex flex-col gap-2.5">
         <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">自定义题库</h2>
-          <button
-            type="button"
-            class="btn-ghost px-2 py-0.5 text-xs focus-ring"
-            @click="router.push({ name: 'banks' })"
-          >
-            管理
-          </button>
+          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">内置题库</h2>
         </div>
         <div class="surface-card overflow-hidden">
           <div
-            v-for="(course, idx) in customCourses"
+            v-for="(course, idx) in builtinCourses"
             :key="course.key"
-            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
             :class="idx > 0 ? 'hairline-t' : ''"
           >
             <div class="flex items-center gap-3 min-w-0">
@@ -220,12 +257,16 @@ async function beginIncorrect(courseKey: string) {
                 </div>
                 <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
                   {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
+                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
+                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
+                  </span>
                   <span v-if="course.incorrect_count > 0" style="color: var(--status-danger-fg);">
                     · 错题 {{ course.incorrect_count }}
                   </span>
                 </div>
               </div>
             </div>
+
             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               <button
                 v-if="course.incorrect_count > 0"
@@ -258,5 +299,14 @@ async function beginIncorrect(courseKey: string) {
         </div>
       </section>
     </div>
+
+    <ConfirmDialog
+      v-model:open="discardOpen"
+      title="丢弃未完成进度"
+      :message="discardTarget ? `将清空「${discardTarget.courseName}」已答 ${discardTarget.answered} / ${discardTarget.total} 题的未完成进度，是否继续？` : ''"
+      confirm-text="确认丢弃"
+      danger
+      @confirm="confirmDiscardResume"
+    />
   </AppShell>
 </template>

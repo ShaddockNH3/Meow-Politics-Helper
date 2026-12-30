@@ -1,5 +1,5 @@
 import { api } from '@/api'
-import { isMultiChoice } from '@/api/local/domain'
+import { chapterLabelOf, chaptersOf, isMultiChoice } from '@/api/local/domain'
 import { emitLocalMutation } from '@/sync/bus'
 import type {
   AnswerRecord,
@@ -8,13 +8,22 @@ import type {
   QuizMode,
   ResumeSummary,
   SavedQuizSession,
+  SavedQuizSessionsMap,
 } from '@/types/quiz'
 import { computed, reactive, watch } from 'vue'
+import type { Router } from 'vue-router'
 import { coursesState, refreshCourses } from './courses'
 import { sessionState, showToast } from './session'
 
-// 保留历史兼容键前缀 quizAppSession:v43:*，平滑继承旧会话
-const sessionKey = (id: string) => `quizAppSession:v43:${id}`
+// 新版按题库分槽保存进度，并兼容迁移历史单槽键 quizAppSession:v43:*
+const sessionsMapKey = (id: string) => `quizAppSessions:v52:${id}`
+const legacySessionKey = (id: string) => `quizAppSession:v43:${id}`
+
+export const coursePromptState = reactive({
+  open: false,
+  courseKey: '',
+  summary: null as ResumeSummary | null,
+})
 
 export const quizState = reactive({
   mode: 'quizMode' as QuizMode,
@@ -95,16 +104,118 @@ watch(
   },
 )
 
+export const hasActiveQuizProgress = computed(
+  () => quizState.mode === 'quizMode' && Object.keys(quizState.answers).length > 0,
+)
+
 export const sessionExternalVersion = reactive({ count: 0 })
 
-export function applyRemoteSessionSnapshot(session: SavedQuizSession | null): void {
-  if (!sessionState.userId) return
+function isValidSession(s: unknown): s is SavedQuizSession {
+  const x = s as SavedQuizSession | null
+  return Boolean(
+    x &&
+      typeof x.course === 'string' &&
+      x.course &&
+      Array.isArray(x.questions) &&
+      x.questions.length,
+  )
+}
+
+function mirrorLatestToLegacy(userId: string, map: SavedQuizSessionsMap): void {
   try {
-    if (!session) localStorage.removeItem(sessionKey(sessionState.userId))
-    else localStorage.setItem(sessionKey(sessionState.userId), JSON.stringify(session))
+    let latest: SavedQuizSession | null = null
+    for (const s of Object.values(map)) {
+      if (isValidSession(s) && (!latest || (s.savedAt || 0) > (latest.savedAt || 0))) {
+        latest = s
+      }
+    }
+    if (!latest) localStorage.removeItem(legacySessionKey(userId))
+    else localStorage.setItem(legacySessionKey(userId), JSON.stringify(latest))
   } catch {
     /* ignore */
   }
+}
+
+export function readAllSavedSessions(): SavedQuizSessionsMap {
+  if (!sessionState.userId) return {}
+  const userId = sessionState.userId
+  let map: SavedQuizSessionsMap = {}
+  let changed = false
+  try {
+    const raw = localStorage.getItem(sessionsMapKey(userId))
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, unknown>
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          if (isValidSession(v)) map[k] = v
+        }
+      }
+    }
+  } catch {
+    map = {}
+  }
+
+  // 平滑迁移旧版单槽进度 quizAppSession:v43:*
+  try {
+    const legacyRaw = localStorage.getItem(legacySessionKey(userId))
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as unknown
+      if (isValidSession(legacy)) {
+        const cur = map[legacy.course]
+        if (!cur || (legacy.savedAt || 0) > (cur.savedAt || 0)) {
+          map[legacy.course] = legacy
+          changed = true
+        }
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+
+  if (changed) {
+    writeAllSavedSessions(map)
+  }
+  return map
+}
+
+function writeAllSavedSessions(map: SavedQuizSessionsMap): void {
+  if (!sessionState.userId) return
+  try {
+    localStorage.setItem(sessionsMapKey(sessionState.userId), JSON.stringify(map))
+    mirrorLatestToLegacy(sessionState.userId, map)
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+export function applyRemoteSessionsSnapshot(sessions: SavedQuizSessionsMap): void {
+  if (!sessionState.userId) return
+  const map = readAllSavedSessions()
+  for (const [courseKey, sess] of Object.entries(sessions || {})) {
+    if (!courseKey) continue
+    if (!sess) {
+      delete map[courseKey]
+    } else if (isValidSession(sess)) {
+      map[courseKey] = sess
+    }
+  }
+  writeAllSavedSessions(map)
+  sessionExternalVersion.count += 1
+}
+
+export function applyRemoteSessionSnapshot(
+  session: SavedQuizSession | null,
+  courseKey?: string,
+): void {
+  if (!sessionState.userId) return
+  const map = readAllSavedSessions()
+  const target = courseKey || session?.course || ''
+  if (session && isValidSession(session)) {
+    map[session.course] = session
+  } else if (target) {
+    delete map[target]
+  }
+  writeAllSavedSessions(map)
   sessionExternalVersion.count += 1
 }
 
@@ -124,72 +235,134 @@ export function saveQuizSession(): void {
     results: quizState.results,
     savedAt,
   }
-  try {
-    localStorage.setItem(sessionKey(sessionState.userId), JSON.stringify(payload))
-  } catch {
-    /* ignore quota errors */
-  }
+  const map = readAllSavedSessions()
+  map[quizState.courseKey] = payload
+  writeAllSavedSessions(map)
+  sessionExternalVersion.count += 1
   emitLocalMutation(sessionState.userId, 'session', 'session_update', {
+    course: quizState.courseKey,
     session: payload,
     saved_at: savedAt,
     device_name: '',
   })
 }
 
-export function readSavedSession(): SavedQuizSession | null {
-  if (!sessionState.userId) return null
-  try {
-    const raw = localStorage.getItem(sessionKey(sessionState.userId))
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as SavedQuizSession
-    if (!parsed || !Array.isArray(parsed.questions) || !parsed.questions.length) return null
-    return parsed
-  } catch {
-    return null
+export function readSavedSession(courseKey?: string): SavedQuizSession | null {
+  const map = readAllSavedSessions()
+  if (courseKey) return map[courseKey] || null
+  let latest: SavedQuizSession | null = null
+  for (const s of Object.values(map)) {
+    if (!latest || (s.savedAt || 0) > (latest.savedAt || 0)) latest = s
   }
+  return latest
 }
 
-// 修复 P2-1：返回课程名、已答进度与保存时间，并校验自定义题库是否仍存在
-export function getResumeSummary(): ResumeSummary | null {
-  const saved = readSavedSession()
+function buildChapterLabel(courseKey: string, chapters?: string[]): string {
+  const courseObj = coursesState.courses.find((c) => c.key === courseKey)
+  const allChapters = chaptersOf(courseObj)
+  if (
+    !chapters?.length ||
+    chapters.includes('all') ||
+    (allChapters.length > 0 && chapters.length === allChapters.length)
+  ) {
+    return '全部章节'
+  }
+  if (chapters.length === 1) {
+    return chapterLabelOf(courseObj, chapters[0])
+  }
+  return `已选 ${chapters.length} 章`
+}
+
+// 仅在至少已答 1 题时返回未完成进度摘要（已答 0 题绝不打扰用户）
+export function getCourseResumeSummary(courseKey: string): ResumeSummary | null {
+  if (!courseKey) return null
+  const saved = readSavedSession(courseKey)
   if (!saved) return null
+  const answered = Object.keys(saved.answers || {}).length
+  if (answered === 0) return null
   const found = coursesState.courses.find((c) => c.key === saved.course)
   if (coursesState.courses.length > 0 && !found) {
-    clearSavedSession()
+    clearSavedSession(saved.course)
     return null
   }
   return {
     course: saved.course,
     courseName: found?.name || saved.courseName || saved.course,
-    answered: Object.keys(saved.answers || {}).length,
+    answered,
     total: saved.questions.length,
     savedAt: saved.savedAt || Date.now(),
     deviceName: saved.deviceName,
+    chapterLabel: buildChapterLabel(saved.course, saved.chapters),
+    chapters: saved.chapters ? [...saved.chapters] : ['all'],
+    order: saved.order || 'sequential',
   }
 }
 
-export function clearSavedSession(): void {
-  if (!sessionState.userId) return
-  try {
-    localStorage.removeItem(sessionKey(sessionState.userId))
-  } catch {
-    /* ignore */
+export function listResumeSummaries(): ResumeSummary[] {
+  const map = readAllSavedSessions()
+  const list: ResumeSummary[] = []
+  for (const courseKey of Object.keys(map)) {
+    const summary = getCourseResumeSummary(courseKey)
+    if (summary) list.push(summary)
   }
+  list.sort((a, b) => b.savedAt - a.savedAt)
+  return list
+}
+
+export function getResumeSummary(): ResumeSummary | null {
+  return listResumeSummaries()[0] || null
+}
+
+export function clearSavedSession(courseKey?: string): void {
+  if (!sessionState.userId) return
+  const target = courseKey || quizState.courseKey
+  if (!target) return
+  const map = readAllSavedSessions()
+  if (target in map) {
+    delete map[target]
+    writeAllSavedSessions(map)
+  } else {
+    mirrorLatestToLegacy(sessionState.userId, map)
+  }
+  sessionExternalVersion.count += 1
   emitLocalMutation(sessionState.userId, 'session', 'session_update', {
+    course: target,
     session: null,
     saved_at: Date.now(),
     device_name: '',
   })
 }
 
-export function resumeSavedSession(): boolean {
-  const saved = readSavedSession()
+export function clearAllSavedSessions(): void {
+  if (!sessionState.userId) return
+  const map = readAllSavedSessions()
+  const keys = Object.keys(map)
+  try {
+    localStorage.removeItem(sessionsMapKey(sessionState.userId))
+    localStorage.removeItem(legacySessionKey(sessionState.userId))
+  } catch {
+    /* ignore */
+  }
+  sessionExternalVersion.count += 1
+  const now = Date.now()
+  for (const course of keys) {
+    emitLocalMutation(sessionState.userId, 'session', 'session_update', {
+      course,
+      session: null,
+      saved_at: now,
+      device_name: '',
+    })
+  }
+}
+
+export function resumeSavedSession(courseKey?: string): boolean {
+  const saved = readSavedSession(courseKey)
   if (!saved) return false
   if (
     coursesState.courses.length > 0 &&
     !coursesState.courses.some((c) => c.key === saved.course)
   ) {
-    clearSavedSession()
+    clearSavedSession(saved.course)
     return false
   }
   quizState.mode = 'quizMode'
@@ -210,6 +383,27 @@ export function resumeSavedSession(): boolean {
     : []
   quizState.paletteFilter = 'all'
   return true
+}
+
+// 方案 A：切换至已有作答进度的题库时弹出「继续上次进度 / 重新开始」确认框
+export async function openCourseWithPrompt(courseKey: string, router: Router): Promise<void> {
+  if (
+    router.currentRoute.value.name === 'quiz' &&
+    quizState.mode === 'quizMode' &&
+    quizState.courseKey === courseKey &&
+    quizState.questions.length > 0
+  ) {
+    return
+  }
+  const summary = getCourseResumeSummary(courseKey)
+  if (summary) {
+    coursePromptState.courseKey = courseKey
+    coursePromptState.summary = summary
+    coursePromptState.open = true
+    return
+  }
+  const ok = await startCourseSession(courseKey, { mode: 'quizMode' })
+  if (ok) void router.push({ name: 'quiz', params: { course: courseKey } })
 }
 
 export async function startCourseSession(

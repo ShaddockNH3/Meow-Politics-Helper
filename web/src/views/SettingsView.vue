@@ -15,7 +15,7 @@ import {
 } from '@/composables/useShortcuts'
 import { refreshCourses } from '@/stores/courses'
 import { GITHUB_ISSUES_URL, GITHUB_REPO_LABEL, GITHUB_REPO_URL } from '@/constants/links'
-import { clearSavedSession, resetQuizState } from '@/stores/quiz'
+import { clearAllSavedSessions, resetQuizState } from '@/stores/quiz'
 import { loadNetworkInfo, sessionState, showToast, updatePreferences } from '@/stores/session'
 import { ArrowUpRight, Copy, Github, RotateCcw, Smartphone, Trash2 } from 'lucide-vue-next'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -106,7 +106,7 @@ async function confirmClearData() {
   clearing.value = true
   try {
     await api.clearData(sessionState.userId)
-    clearSavedSession()
+    clearAllSavedSessions()
     resetQuizState()
     await refreshCourses()
     clearDialogOpen.value = false

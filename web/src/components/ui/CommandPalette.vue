@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { coursesState } from '@/stores/courses'
-import { startCourseSession } from '@/stores/quiz'
+import { openCourseWithPrompt } from '@/stores/quiz'
 import { sessionState, showToast, updatePreferences } from '@/stores/session'
 import { openPairDialog } from '@/stores/sync'
 import { BookOpen, Inbox, LayoutGrid, PanelRight, QrCode, Search, Settings, SlidersHorizontal, Upload } from 'lucide-vue-next'
@@ -38,10 +38,9 @@ const items = computed<CmdItem[]>(() => {
       label: `切换题库：${c.name}`,
       meta: `${c.question_count} 题`,
       icon: BookOpen,
-      run: async () => {
+      run: () => {
         sessionState.commandOpen = false
-        const ok = await startCourseSession(c.key, { mode: 'quizMode' })
-        if (ok) void router.push({ name: 'quiz', params: { course: c.key } })
+        void openCourseWithPrompt(c.key, router)
       },
     })),
     {

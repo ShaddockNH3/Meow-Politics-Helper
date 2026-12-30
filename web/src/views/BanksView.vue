@@ -4,7 +4,7 @@ import AppShell from '@/components/AppShell.vue'
 import ShareBankDialog from '@/components/sync/ShareBankDialog.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { builtinCourses, customCourses, refreshCourses } from '@/stores/courses'
-import { startCourseSession } from '@/stores/quiz'
+import { getCourseResumeSummary, openCourseWithPrompt, sessionExternalVersion } from '@/stores/quiz'
 import { sessionState, showToast } from '@/stores/session'
 import type { BankInfo } from '@/types/quiz'
 import { BookOpen, Pencil, Play, Plus, Share2, Trash2 } from 'lucide-vue-next'
@@ -51,9 +51,13 @@ async function confirmDelete() {
   }
 }
 
+function progressOf(courseKey: string) {
+  void sessionExternalVersion.count
+  return getCourseResumeSummary(courseKey)
+}
+
 async function startCourse(courseKey: string) {
-  const ok = await startCourseSession(courseKey, { mode: 'quizMode' })
-  if (ok) void router.push({ name: 'quiz', params: { course: courseKey } })
+  await openCourseWithPrompt(courseKey, router)
 }
 </script>
 
@@ -100,6 +104,9 @@ async function startCourse(courseKey: string) {
                 </div>
                 <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
                   {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
+                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
+                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -161,6 +168,9 @@ async function startCourse(courseKey: string) {
                 </div>
                 <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
                   {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
+                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
+                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
+                  </span>
                 </div>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import type { ShortcutConfig } from '@/composables/useShortcuts'
-import type { QuizPreferences, SavedQuizSession } from '@/types/quiz'
+import type { QuizPreferences, SavedQuizSession, SavedQuizSessionsMap } from '@/types/quiz'
 import {
   DEFAULT_SYNC_SCOPES,
   type OutboxItem,
@@ -37,6 +37,8 @@ import {
   applyRemoteOps,
   applyRemoteSnapshot,
   buildLocalSnapshot,
+  buildReconcileOpsAfterPull,
+  capturePreMergeLocalData,
   emptyMetaState,
   incorrectItemKey,
 } from './merger'
@@ -63,6 +65,7 @@ export interface EngineCallbacks {
   }) => void
   onCoursesDirty: () => void
   onSessionPatch: (session: SavedQuizSession | null) => void
+  onSessionsPatch?: (sessions: SavedQuizSessionsMap) => void
   onPrefsPatch: (prefs: QuizPreferences) => void
   onShortcutsPatch: (shortcuts: ShortcutConfig) => void
   getCurrentPrefs: () => QuizPreferences
@@ -113,6 +116,7 @@ export class LocalSyncEngine {
 
   private hostEphemeral: EphemeralKeyPair | null = null
   private guestEphemeral: EphemeralKeyPair | null = null
+  private lastInitialRemoteSnapshot: SyncSnapshotPayload | null = null
 
   constructor(private readonly callbacks: EngineCallbacks) {}
 
@@ -295,12 +299,53 @@ export class LocalSyncEngine {
     await this.saveOutbox()
     await this.saveMeta()
 
+    const preLocal = capturePreMergeLocalData(this.userId)
+    this.lastInitialRemoteSnapshot = null
     this.phase = 'idle'
     this.lastError = ''
     this.emitStatus()
     this.connectWebSocket()
     await this.syncNow()
+    await this.reconcileAndPushPreLocal(preLocal)
     await this.refreshDevices()
+  }
+
+  private async reconcileAndPushPreLocal(
+    preLocal: ReturnType<typeof capturePreMergeLocalData>,
+  ): Promise<void> {
+    if (!this.config?.enabled) return
+    const remoteSnap = this.lastInitialRemoteSnapshot
+    this.lastInitialRemoteSnapshot = null
+    const drafts = buildReconcileOpsAfterPull(preLocal, remoteSnap, this.config.scopes, this.meta)
+    if (!drafts.length) return
+    const now = Date.now()
+    for (const draft of drafts) {
+      const opId = generateOpId()
+      if (draft.domain === 'stats') {
+        this.meta.appliedStatOps.push(opId)
+        if (this.meta.appliedStatOps.length > 5000) {
+          this.meta.appliedStatOps.splice(0, this.meta.appliedStatOps.length - 5000)
+        }
+      }
+      this.outbox.push({
+        op_id: opId,
+        payload: {
+          v: 1,
+          op_id: opId,
+          ts: now,
+          device_id: this.config.deviceId,
+          device_name: this.config.deviceName,
+          domain: draft.domain,
+          action: draft.action,
+          data: draft.data,
+        },
+        created_at: now,
+      })
+    }
+    await this.saveMeta()
+    await this.saveOutbox()
+    await this.syncNow()
+    await this.uploadSnapshot(this.config.lastSeq)
   }
 
   async disableAndLeave(): Promise<void> {
@@ -356,8 +401,18 @@ export class LocalSyncEngine {
       const d = ev.data as { course_key: string; deleted_at: number }
       this.meta.bankTombstones[d.course_key] = d.deleted_at || now
     } else if (ev.domain === 'session') {
-      const d = ev.data as { saved_at: number; device_name?: string }
-      this.meta.sessionSavedAt = d.saved_at || now
+      const d = ev.data as {
+        course?: string
+        session?: SavedQuizSession | null
+        saved_at: number
+        device_name?: string
+      }
+      this.meta.sessionSavedAt = Math.max(this.meta.sessionSavedAt || 0, d.saved_at || now)
+      const courseKey = d.course || d.session?.course || ''
+      if (courseKey) {
+        this.meta.sessionSavedAtMap = this.meta.sessionSavedAtMap || {}
+        this.meta.sessionSavedAtMap[courseKey] = d.saved_at || now
+      }
       if (!d.device_name) d.device_name = this.config.deviceName
     } else if (ev.domain === 'prefs') {
       const d = ev.data as { updated_at: number }
@@ -470,11 +525,16 @@ export class LocalSyncEngine {
               cfg.vaultKey,
               pullRes.snapshot.ciphertext,
             )
+            this.lastInitialRemoteSnapshot = snapPlain
             const merged = applyRemoteSnapshot(this.userId, snapPlain, cfg.scopes, this.meta)
             if (merged.coursesDirty) coursesDirty = true
             if (merged.sessionDirty) {
               sessionDirty = true
-              this.callbacks.onSessionPatch(merged.sessionPatch)
+              if (merged.sessionsPatch && this.callbacks.onSessionsPatch) {
+                this.callbacks.onSessionsPatch(merged.sessionsPatch)
+              } else {
+                this.callbacks.onSessionPatch(merged.sessionPatch)
+              }
             }
             if (merged.prefsPatch) this.callbacks.onPrefsPatch(merged.prefsPatch)
             if (merged.shortcutsPatch) this.callbacks.onShortcutsPatch(merged.shortcutsPatch)
@@ -499,7 +559,11 @@ export class LocalSyncEngine {
               if (merged.coursesDirty) coursesDirty = true
               if (merged.sessionDirty) {
                 sessionDirty = true
-                this.callbacks.onSessionPatch(merged.sessionPatch)
+                if (merged.sessionsPatch && this.callbacks.onSessionsPatch) {
+                  this.callbacks.onSessionsPatch(merged.sessionsPatch)
+                } else {
+                  this.callbacks.onSessionPatch(merged.sessionPatch)
+                }
               }
               if (merged.prefsPatch) this.callbacks.onPrefsPatch(merged.prefsPatch)
               if (merged.shortcutsPatch) this.callbacks.onShortcutsPatch(merged.shortcutsPatch)
@@ -804,12 +868,15 @@ export class LocalSyncEngine {
       await this.saveMeta()
       await this.saveOutbox()
 
+      const preLocal = capturePreMergeLocalData(this.userId)
+      this.lastInitialRemoteSnapshot = null
       this.pendingGuestMeta = null
       this.guestEphemeral = null
       this.phase = 'idle'
       this.emitStatus()
       this.connectWebSocket()
       await this.syncNow()
+      await this.reconcileAndPushPreLocal(preLocal)
       await this.refreshDevices()
       return { ...state, status: 'approved' }
     }

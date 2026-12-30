@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CourseResumeDialog from '@/components/CourseResumeDialog.vue'
 import PairDeviceDialog from '@/components/sync/PairDeviceDialog.vue'
 import CommandPalette from '@/components/ui/CommandPalette.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
@@ -49,6 +50,7 @@ onUnmounted(() => {
 
 <template>
   <RouterView />
+  <CourseResumeDialog />
   <PairDeviceDialog
     v-model:open="syncUiState.pairDialogOpen"
     :initial-tab="syncUiState.pairInitialTab"

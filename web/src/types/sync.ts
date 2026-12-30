@@ -129,6 +129,7 @@ export interface BankDeleteData {
 }
 
 export interface SessionUpdateData {
+  course?: string
   session: SavedQuizSession | null
   saved_at: number
   device_name: string
@@ -155,6 +156,7 @@ export interface SyncSnapshotPayload {
   custom_banks: Record<string, { meta: BankMeta; chapters: Record<string, Question[]> }>
   bank_tombstones: Record<string, number>
   session: SavedQuizSession | null
+  sessions?: Record<string, SavedQuizSession>
   prefs: { value: QuizPreferences; updated_at: number } | null
   shortcuts: { value: ShortcutConfig; updated_at: number } | null
 }
@@ -174,6 +176,7 @@ export interface SyncMetaState {
   prefsUpdatedAt: number
   shortcutsUpdatedAt: number
   sessionSavedAt: number
+  sessionSavedAtMap?: Record<string, number>
 }
 
 export interface PairHostState {

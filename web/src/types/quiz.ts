@@ -220,6 +220,8 @@ export interface SavedQuizSession {
   deviceName?: string
 }
 
+export type SavedQuizSessionsMap = Record<string, SavedQuizSession>
+
 export interface ResumeSummary {
   course: string
   courseName: string
@@ -227,6 +229,9 @@ export interface ResumeSummary {
   total: number
   savedAt: number
   deviceName?: string
+  chapterLabel?: string
+  chapters?: string[]
+  order?: OrderChoice
 }
 
 export interface ApiClient {
