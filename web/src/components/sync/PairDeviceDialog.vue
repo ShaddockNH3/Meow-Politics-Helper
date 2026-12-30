@@ -11,8 +11,9 @@ import {
   syncState,
 } from '@/stores/sync'
 import { showToast } from '@/stores/session'
+import { extractPairCodeFromQr } from '@/sync/qr'
 import type { PairGuestState, PairHostState } from '@/types/sync'
-import { Check, Copy, Laptop, Loader2, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-vue-next'
+import { Camera, Check, Copy, Laptop, Loader2, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-vue-next'
 import QRCode from 'qrcode'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -47,9 +48,16 @@ const errorMsg = ref('')
 const copied = ref(false)
 const nowTick = ref(Date.now())
 const qrCanvas = ref<HTMLCanvasElement | null>(null)
+const scanning = ref(false)
+const scanVideoRef = ref<HTMLVideoElement | null>(null)
+const canScanCamera =
+  typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia)
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let tickTimer: ReturnType<typeof setInterval> | null = null
+let mediaStream: MediaStream | null = null
+let scanRafId: number | null = null
+let scanOffscreenCanvas: HTMLCanvasElement | null = null
 
 const effectiveServerUrl = computed(
   () => props.serverUrl || syncState.serverUrl || syncState.defaultServerUrl || '',
@@ -75,7 +83,25 @@ const remainingLabel = computed(() => {
 
 const remainingPercent = computed(() => Math.min(100, (remainingSec.value / 300) * 100))
 
+function stopCamera() {
+  if (scanRafId !== null) {
+    cancelAnimationFrame(scanRafId)
+    scanRafId = null
+  }
+  if (mediaStream) {
+    for (const track of mediaStream.getTracks()) {
+      track.stop()
+    }
+    mediaStream = null
+  }
+  if (scanVideoRef.value) {
+    scanVideoRef.value.srcObject = null
+  }
+  scanning.value = false
+}
+
 function stopTimers() {
+  stopCamera()
   if (pollTimer) {
     clearInterval(pollTimer)
     pollTimer = null
@@ -83,6 +109,71 @@ function stopTimers() {
   if (tickTimer) {
     clearInterval(tickTimer)
     tickTimer = null
+  }
+}
+
+async function startCameraScan() {
+  if (!canScanCamera) {
+    errorMsg.value = '当前浏览器不支持调用摄像头，请手动输入 6 位配对码'
+    return
+  }
+  stopCamera()
+  errorMsg.value = ''
+  scanning.value = true
+  try {
+    const [{ default: jsQR }, stream] = await Promise.all([
+      import('jsqr'),
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      }),
+    ])
+    if (!scanning.value) {
+      for (const t of stream.getTracks()) t.stop()
+      return
+    }
+    mediaStream = stream
+    await nextTick()
+    const video = scanVideoRef.value
+    if (!video) {
+      stopCamera()
+      return
+    }
+    video.srcObject = stream
+    await video.play()
+    if (!scanOffscreenCanvas) {
+      scanOffscreenCanvas = document.createElement('canvas')
+    }
+    const tick = () => {
+      if (!scanning.value || !scanVideoRef.value || !scanOffscreenCanvas) return
+      const v = scanVideoRef.value
+      if (v.readyState >= v.HAVE_ENOUGH_DATA && v.videoWidth > 0 && v.videoHeight > 0) {
+        scanOffscreenCanvas.width = v.videoWidth
+        scanOffscreenCanvas.height = v.videoHeight
+        const ctx = scanOffscreenCanvas.getContext('2d', { willReadFrequently: true })
+        if (ctx) {
+          ctx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight)
+          const img = ctx.getImageData(0, 0, v.videoWidth, v.videoHeight)
+          const decoded = jsQR(img.data, img.width, img.height, {
+            inversionAttempts: 'dontInvert',
+          })
+          if (decoded?.data) {
+            const code = extractPairCodeFromQr(decoded.data)
+            if (code) {
+              stopCamera()
+              for (let i = 0; i < 6; i++) digits.value[i] = code[i] || ''
+              void submitGuestCode()
+              return
+            }
+          }
+        }
+      }
+      scanRafId = requestAnimationFrame(tick)
+    }
+    scanRafId = requestAnimationFrame(tick)
+  } catch {
+    stopCamera()
+    errorMsg.value = '无法打开摄像头，请检查浏览器相机权限或手动输入 6 位配对码'
   }
 }
 
@@ -476,7 +567,7 @@ onUnmounted(stopTimers)
             >
               <canvas ref="qrCanvas" class="block w-[148px] h-[148px]" />
             </div>
-            <span class="text-xs" style="color: var(--text-muted);">手机扫码直达配对</span>
+            <span class="text-xs" style="color: var(--text-muted);">相机或页内「扫码配对」扫描</span>
           </div>
         </div>
 
@@ -505,9 +596,34 @@ onUnmounted(stopTimers)
 
       <!-- Guest 输入模式 -->
       <div v-else class="flex flex-col gap-4">
-        <div v-if="!guestState" class="flex flex-col gap-4">
+        <div v-if="!guestState && scanning" class="flex flex-col items-center gap-3">
+          <div
+            class="w-full max-w-[260px] aspect-square rounded-xl overflow-hidden"
+            style="background: var(--bg-canvas); border: 1px solid var(--border-subtle);"
+          >
+            <video
+              ref="scanVideoRef"
+              playsinline
+              autoplay
+              muted
+              class="w-full h-full object-cover"
+            />
+          </div>
           <div class="text-xs" style="color: var(--text-muted);">
-            输入已开启同步设备上显示的 6 位数字配对码
+            对准另一台设备的配对二维码
+          </div>
+          <button
+            type="button"
+            class="btn-secondary px-4 py-1.5 text-xs focus-ring"
+            @click="stopCamera"
+          >
+            取消扫码
+          </button>
+        </div>
+
+        <div v-else-if="!guestState" class="flex flex-col gap-4">
+          <div class="text-xs" style="color: var(--text-muted);">
+            输入已开启同步设备上显示的 6 位数字配对码，或直接扫码
           </div>
           <div class="flex items-center justify-center gap-2 sm:gap-2.5">
             <input
@@ -527,7 +643,18 @@ onUnmounted(stopTimers)
               @paste="onDigitPaste"
             />
           </div>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between gap-2">
+            <button
+              v-if="canScanCamera"
+              type="button"
+              class="btn-secondary px-3.5 py-2 text-sm focus-ring"
+              :disabled="busy"
+              @click="startCameraScan"
+            >
+              <Camera :size="14" />
+              <span>扫码配对</span>
+            </button>
+            <span v-else />
             <button
               type="button"
               class="btn-primary px-4 py-2 text-sm focus-ring"

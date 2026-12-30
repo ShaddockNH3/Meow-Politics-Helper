@@ -200,6 +200,31 @@ export function applyRemoteSessionsSnapshot(sessions: SavedQuizSessionsMap): voi
     }
   }
   writeAllSavedSessions(map)
+
+  // 若当前正在刷同一门题库且题序一致，无感并入远端新增已答记录（不跳转当前题号）
+  const active = map[quizState.courseKey]
+  if (
+    quizState.mode === 'quizMode' &&
+    active &&
+    active.questions.length === quizState.questions.length &&
+    active.questions.every(
+      (q, i) => q.quiz_question_id === quizState.questions[i]?.quiz_question_id,
+    )
+  ) {
+    let added = false
+    for (const [idxStr, rec] of Object.entries(active.answers || {})) {
+      const idx = Number(idxStr)
+      if (!quizState.answers[idx]) {
+        quizState.answers[idx] = rec
+        added = true
+      }
+    }
+    if (added) {
+      const totalAns = Object.keys(quizState.answers).length
+      const totalOk = Object.values(quizState.answers).filter((a) => a.correct).length
+      quizState.results = { answered: totalAns, correct: totalOk }
+    }
+  }
   sessionExternalVersion.count += 1
 }
 

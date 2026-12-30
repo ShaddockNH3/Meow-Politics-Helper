@@ -169,7 +169,69 @@ async function beginIncorrect(courseKey: string) {
         </div>
       </section>
 
-      <!-- 自定义题库（置顶于内置题库之前，方便第一时间看到新增题库） -->
+      <!-- 内置题库 -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">内置题库</h2>
+        </div>
+        <div class="surface-card overflow-hidden">
+          <div
+            v-for="(course, idx) in builtinCourses"
+            :key="course.key"
+            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
+            :class="idx > 0 ? 'hairline-t' : ''"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <BookOpen :size="16" class="shrink-0" style="color: var(--text-muted);" />
+              <div class="min-w-0">
+                <div class="text-sm fw-emphasis truncate" style="color: var(--text-primary);">
+                  {{ course.name }}
+                </div>
+                <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
+                  {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
+                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
+                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
+                  </span>
+                  <span v-if="course.incorrect_count > 0" style="color: var(--status-danger-fg);">
+                    · 错题 {{ course.incorrect_count }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <button
+                v-if="course.incorrect_count > 0"
+                type="button"
+                class="btn-ghost px-2.5 py-1.5 text-xs focus-ring"
+                style="color: var(--status-danger-fg);"
+                @click="beginIncorrect(course.key)"
+              >
+                <RotateCcw :size="13" />
+                <span>错题</span>
+              </button>
+              <button
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs focus-ring"
+                @click="beginQuiz(course.key, 'quickReview')"
+              >
+                <Zap :size="13" />
+                <span>速刷</span>
+              </button>
+              <button
+                type="button"
+                class="btn-primary px-3 py-1.5 text-xs focus-ring"
+                @click="beginQuiz(course.key, 'quizMode')"
+              >
+                <Play :size="12" />
+                <span>答题</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 自定义题库 -->
       <section v-if="customCourses.length" class="flex flex-col gap-2.5">
         <div class="flex items-center justify-between px-0.5">
           <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">自定义题库</h2>
@@ -205,68 +267,6 @@ async function beginIncorrect(courseKey: string) {
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-              <button
-                v-if="course.incorrect_count > 0"
-                type="button"
-                class="btn-ghost px-2.5 py-1.5 text-xs focus-ring"
-                style="color: var(--status-danger-fg);"
-                @click="beginIncorrect(course.key)"
-              >
-                <RotateCcw :size="13" />
-                <span>错题</span>
-              </button>
-              <button
-                type="button"
-                class="btn-secondary px-3 py-1.5 text-xs focus-ring"
-                @click="beginQuiz(course.key, 'quickReview')"
-              >
-                <Zap :size="13" />
-                <span>速刷</span>
-              </button>
-              <button
-                type="button"
-                class="btn-primary px-3 py-1.5 text-xs focus-ring"
-                @click="beginQuiz(course.key, 'quizMode')"
-              >
-                <Play :size="12" />
-                <span>答题</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 内置题库 -->
-      <section class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs font-medium m-0" style="color: var(--text-muted);">内置题库</h2>
-        </div>
-        <div class="surface-card overflow-hidden">
-          <div
-            v-for="(course, idx) in builtinCourses"
-            :key="course.key"
-            class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
-            :class="idx > 0 ? 'hairline-t' : ''"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <BookOpen :size="16" class="shrink-0" style="color: var(--text-muted);" />
-              <div class="min-w-0">
-                <div class="text-sm fw-emphasis truncate" style="color: var(--text-primary);">
-                  {{ course.name }}
-                </div>
-                <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
-                  {{ course.question_count }} 题 · {{ (course.max_chapter ?? 0) + 1 }} 章
-                  <span v-if="progressOf(course.key)" style="color: var(--text-secondary);">
-                    · 已答 {{ progressOf(course.key)!.answered }}/{{ progressOf(course.key)!.total }}
-                  </span>
-                  <span v-if="course.incorrect_count > 0" style="color: var(--status-danger-fg);">
-                    · 错题 {{ course.incorrect_count }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               <button
                 v-if="course.incorrect_count > 0"

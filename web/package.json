@@ -16,6 +16,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "lucide-vue-next": "^1.0.0",
     "qrcode": "^1.5.4",
     "reka-ui": "^2.2.0",

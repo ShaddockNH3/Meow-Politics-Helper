@@ -1,3 +1,4 @@
+import { loadCustomBanksMap, saveCustomBanksMap } from '@/api/local/storage'
 import type { SavedQuizSession } from '@/types/quiz'
 import { DEFAULT_SYNC_SCOPES } from '@/types/sync'
 import type { SyncSnapshotPayload } from '@/types/sync'
@@ -7,7 +8,9 @@ import {
   applyRemoteOps,
   buildReconcileOpsAfterPull,
   emptyMetaState,
+  mergeCourseSessions,
 } from '../merger'
+import { extractPairCodeFromQr } from '../qr'
 
 function installMemoryLocalStorage() {
   const store = new Map<string, string>()
@@ -186,5 +189,127 @@ describe('sync merger per-course session and guest reconcile', () => {
     expect(drafts.some((d) => d.domain === 'session')).toBe(true)
     const statOp = drafts.find((d) => d.domain === 'stats')
     expect(statOp?.data).toMatchObject({ correct_delta: 2, error_delta: 0 })
+  })
+
+  it('union-merges concurrent answers on the same question sequence', () => {
+    const baseQs = [0, 1, 2, 3].map((i) => ({
+      quiz_question_id: `q_maogai_0_${i}`,
+      display_number: i + 1,
+      course: 'maogai',
+      original_chapter: '0',
+      original_question_number: String(i + 1),
+      question_type: '单选题',
+      question_text: `题 ${i + 1}`,
+      options: { A: '1', B: '2' },
+    }))
+    const localSess = {
+      course: 'maogai',
+      questions: baseQs,
+      index: 1,
+      answers: {
+        0: { selections: ['A'], submitted: true, correct: true, correctAnswer: 'A' },
+        1: { selections: ['B'], submitted: true, correct: false, correctAnswer: 'A' },
+      },
+      results: { answered: 2, correct: 1 },
+      savedAt: 1000,
+    } as unknown as SavedQuizSession
+    const remoteSess = {
+      course: 'maogai',
+      questions: baseQs,
+      index: 3,
+      answers: {
+        2: { selections: ['A'], submitted: true, correct: true, correctAnswer: 'A' },
+        3: { selections: ['A'], submitted: true, correct: true, correctAnswer: 'A' },
+      },
+      results: { answered: 2, correct: 2 },
+      savedAt: 2000,
+    } as unknown as SavedQuizSession
+
+    const merged = mergeCourseSessions(localSess, remoteSess)
+    expect(Object.keys(merged.answers).sort()).toEqual(['0', '1', '2', '3'])
+    expect(merged.results).toEqual({ answered: 4, correct: 3 })
+  })
+
+  it('reports conflict copy name when custom bank concurrent edits diverge', () => {
+    const meta = emptyMetaState()
+    const localBanks = {
+      custom_demo: {
+        meta: {
+          course_key: 'custom_demo',
+          course_name: '我的练习',
+          chapter_count: 1,
+          question_count: 1,
+          updated_at: '2026-12-30T08:00:00.000Z',
+        },
+        chapters: {
+          '0': [
+            {
+              question_number: '1',
+              question_type: '单选题',
+              question_text: '本地改动',
+              options: { A: '1', B: '2' },
+              correct_answer: 'A',
+            },
+          ],
+        },
+      },
+    }
+    saveCustomBanksMap('local', localBanks)
+
+    const res = applyRemoteOps(
+      'local',
+      [
+        {
+          v: 1,
+          op_id: 'op-bank-1',
+          ts: 999999,
+          device_id: 'd2',
+          device_name: 'iPhone',
+          domain: 'custom_bank',
+          action: 'bank_upsert',
+          data: {
+            course_key: 'custom_demo',
+            meta: {
+              course_key: 'custom_demo',
+              course_name: '我的练习',
+              chapter_count: 1,
+              question_count: 1,
+              updated_at: '2026-12-30T08:05:00.000Z',
+            },
+            chapters: {
+              '0': [
+                {
+                  question_number: '1',
+                  question_type: '单选题',
+                  question_text: '远端改动',
+                  options: { A: '1', B: '2' },
+                  correct_answer: 'B',
+                },
+              ],
+            },
+            updated_at: Date.parse('2026-12-30T08:05:00.000Z'),
+            base_updated_at: Date.parse('2026-12-30T07:00:00.000Z'),
+          },
+        },
+      ],
+      DEFAULT_SYNC_SCOPES,
+      meta,
+    )
+
+    expect(res.conflictCopies).toEqual(['我的练习（冲突副本）'])
+    const stored = loadCustomBanksMap('local')
+    expect(Object.keys(stored).length).toBe(2)
+  })
+})
+
+describe('extractPairCodeFromQr', () => {
+  it('extracts 6-digit pair codes from URLs and plain text', () => {
+    expect(extractPairCodeFromQr('https://pol-quiz.attilio.cc/#/settings?pair=123456')).toBe(
+      '123456',
+    )
+    expect(extractPairCodeFromQr('654321')).toBe('654321')
+    expect(extractPairCodeFromQr('654 321')).toBe('654321')
+    expect(extractPairCodeFromQr('https://example.com/not-a-pair')).toBeNull()
+    expect(extractPairCodeFromQr('12345')).toBeNull()
   })
 })

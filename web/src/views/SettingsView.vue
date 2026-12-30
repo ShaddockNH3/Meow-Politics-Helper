@@ -18,14 +18,25 @@ import { GITHUB_ISSUES_URL, GITHUB_REPO_LABEL, GITHUB_REPO_URL } from '@/constan
 import { clearAllSavedSessions, resetQuizState } from '@/stores/quiz'
 import { loadNetworkInfo, sessionState, showToast, updatePreferences } from '@/stores/session'
 import { ArrowUpRight, Copy, Github, RotateCcw, Smartphone, Trash2 } from 'lucide-vue-next'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
+const router = useRouter()
 const autoPairCode = computed(() => {
   const q = route.query.pair
   return typeof q === 'string' ? q : ''
 })
+
+watch(
+  autoPairCode,
+  (code) => {
+    if (code) {
+      void router.replace({ name: 'settings', query: {} })
+    }
+  },
+  { flush: 'post' },
+)
 
 const shortcuts = ref<ShortcutConfig>(loadShortcuts(sessionState.userId))
 const capturingField = ref<string | null>(null)

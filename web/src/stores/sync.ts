@@ -2,7 +2,7 @@ import { IS_STATIC_MODE, api } from '@/api'
 import { saveShortcuts } from '@/composables/useShortcuts'
 import { refreshCourses } from '@/stores/courses'
 import { applyRemoteSessionSnapshot, applyRemoteSessionsSnapshot } from '@/stores/quiz'
-import { applyRemotePreferences, sessionState } from '@/stores/session'
+import { applyRemotePreferences, sessionState, showToast } from '@/stores/session'
 import { LocalSyncEngine, detectDefaultDeviceName } from '@/sync/engine'
 import { testSyncConnection } from '@/sync/transport'
 import {
@@ -52,6 +52,11 @@ const localEngine = new LocalSyncEngine({
   },
   onShortcutsPatch(shortcuts) {
     if (sessionState.userId) saveShortcuts(sessionState.userId, shortcuts)
+  },
+  onConflictCopy(names) {
+    if (names.length > 0) {
+      showToast(`检测到并发编辑，已保留「${names[0]}」`, 'neutral', 4000)
+    }
   },
   getCurrentPrefs() {
     return { ...sessionState.preferences }

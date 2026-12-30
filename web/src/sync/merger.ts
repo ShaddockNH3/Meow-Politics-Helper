@@ -71,6 +71,51 @@ export interface MergeResult {
   shortcutsPatch: ShortcutsUpdateData['shortcuts'] | null
   sessionPatch: SavedQuizSession | null
   sessionsPatch: SavedQuizSessionsMap | null
+  conflictCopies: string[]
+}
+
+function isSameQuestionSequence(a: SavedQuizSession, b: SavedQuizSession): boolean {
+  if (!Array.isArray(a.questions) || !Array.isArray(b.questions)) return false
+  if (a.questions.length !== b.questions.length) return false
+  for (let i = 0; i < a.questions.length; i++) {
+    if (a.questions[i]?.quiz_question_id !== b.questions[i]?.quiz_question_id) return false
+  }
+  return true
+}
+
+function hasExtraAnswerIndices(localSess: SavedQuizSession, remoteSess: SavedQuizSession): boolean {
+  for (const key of Object.keys(remoteSess.answers || {})) {
+    if (!Object.prototype.hasOwnProperty.call(localSess.answers || {}, key)) return true
+  }
+  return false
+}
+
+// 同一题库并发刷题时，若题序一致则按题号并集合并已答记录，避免互相覆盖
+export function mergeCourseSessions(
+  localSess: SavedQuizSession | undefined,
+  remoteSess: SavedQuizSession,
+): SavedQuizSession {
+  if (!localSess) return remoteSess
+  if (!isSameQuestionSequence(localSess, remoteSess)) {
+    return (remoteSess.savedAt || 0) >= (localSess.savedAt || 0) ? remoteSess : localSess
+  }
+  const remoteNewer = (remoteSess.savedAt || 0) >= (localSess.savedAt || 0)
+  const mergedAnswers = remoteNewer
+    ? { ...(localSess.answers || {}), ...(remoteSess.answers || {}) }
+    : { ...(remoteSess.answers || {}), ...(localSess.answers || {}) }
+  const mergedFlagged = remoteNewer
+    ? { ...(localSess.flagged || {}), ...(remoteSess.flagged || {}) }
+    : { ...(remoteSess.flagged || {}), ...(localSess.flagged || {}) }
+  const answered = Object.keys(mergedAnswers).length
+  const correct = Object.values(mergedAnswers).filter((a) => a.correct).length
+  const base = remoteNewer ? remoteSess : localSess
+  return {
+    ...base,
+    answers: mergedAnswers,
+    flagged: mergedFlagged,
+    results: { answered, correct },
+    savedAt: Math.max(localSess.savedAt || 0, remoteSess.savedAt || 0),
+  }
 }
 
 function readLocalSessionsMap(userId: string): SavedQuizSessionsMap {
@@ -327,6 +372,7 @@ export function applyRemoteSnapshot(
     shortcutsPatch: null,
     sessionPatch: null,
     sessionsPatch: null,
+    conflictCopies: [],
   }
   if (!snapshot) return result
 
@@ -430,14 +476,17 @@ export function applyRemoteSnapshot(
     let changed = false
     for (const [courseKey, remoteSess] of Object.entries(remoteMap)) {
       if (!remoteSess) continue
+      const localSess = localMap[courseKey]
       const remoteTs = remoteSess.savedAt || 0
-      const localTs = Math.max(
-        localMap[courseKey]?.savedAt || 0,
-        meta.sessionSavedAtMap[courseKey] || 0,
-      )
-      if (remoteTs > localTs) {
-        localMap[courseKey] = remoteSess
-        meta.sessionSavedAtMap[courseKey] = remoteTs
+      const localTs = Math.max(localSess?.savedAt || 0, meta.sessionSavedAtMap[courseKey] || 0)
+      const canUnionMerge =
+        Boolean(localSess) &&
+        isSameQuestionSequence(localSess, remoteSess) &&
+        hasExtraAnswerIndices(localSess, remoteSess)
+      if (remoteTs > localTs || canUnionMerge) {
+        const merged = mergeCourseSessions(localSess, remoteSess)
+        localMap[courseKey] = merged
+        meta.sessionSavedAtMap[courseKey] = Math.max(localTs, remoteTs)
         meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, remoteTs)
         changed = true
       }
@@ -481,6 +530,7 @@ export function applyRemoteOps(
     shortcutsPatch: null,
     sessionPatch: null,
     sessionsPatch: null,
+    conflictCopies: [],
   }
   const appliedSet = new Set(meta.appliedStatOps)
 
@@ -580,15 +630,17 @@ export function applyRemoteOps(
           const conflictKey = `${d.course_key}_c${shortTs}`
           const olderBank = d.updated_at >= localTs ? local : { meta: d.meta, chapters: d.chapters }
           if (!localBanks[conflictKey]) {
+            const copyName = `${olderBank.meta.course_name}（冲突副本）`
             localBanks[conflictKey] = {
               meta: {
                 ...olderBank.meta,
                 course_key: conflictKey,
-                course_name: `${olderBank.meta.course_name}（冲突副本）`,
+                course_name: copyName,
                 updated_at: new Date().toISOString(),
               },
               chapters: olderBank.chapters,
             }
+            result.conflictCopies.push(copyName)
           }
           if (d.updated_at >= localTs) {
             localBanks[d.course_key] = { meta: d.meta, chapters: d.chapters }
@@ -624,19 +676,24 @@ export function applyRemoteOps(
       const localMap = readLocalSessionsMap(userId)
       meta.sessionSavedAtMap = meta.sessionSavedAtMap || {}
       if (courseKey) {
-        const localTs = Math.max(
-          localMap[courseKey]?.savedAt || 0,
-          meta.sessionSavedAtMap[courseKey] || 0,
-        )
-        if (d.saved_at > localTs) {
-          meta.sessionSavedAtMap[courseKey] = d.saved_at
-          meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, d.saved_at)
-          if (d.session) {
-            localMap[courseKey] = {
+        const localSess = localMap[courseKey]
+        const localTs = Math.max(localSess?.savedAt || 0, meta.sessionSavedAtMap[courseKey] || 0)
+        const remoteWithMeta = d.session
+          ? {
               ...d.session,
               savedAt: d.saved_at,
               deviceName: d.device_name || d.session.deviceName,
             }
+          : null
+        const canUnionMerge =
+          Boolean(localSess && remoteWithMeta) &&
+          isSameQuestionSequence(localSess, remoteWithMeta as SavedQuizSession) &&
+          hasExtraAnswerIndices(localSess, remoteWithMeta as SavedQuizSession)
+        if (d.saved_at > localTs || canUnionMerge) {
+          meta.sessionSavedAtMap[courseKey] = Math.max(localTs, d.saved_at)
+          meta.sessionSavedAt = Math.max(meta.sessionSavedAt || 0, d.saved_at)
+          if (remoteWithMeta) {
+            localMap[courseKey] = mergeCourseSessions(localSess, remoteWithMeta)
           } else {
             delete localMap[courseKey]
           }

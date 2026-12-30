@@ -68,6 +68,7 @@ export interface EngineCallbacks {
   onSessionsPatch?: (sessions: SavedQuizSessionsMap) => void
   onPrefsPatch: (prefs: QuizPreferences) => void
   onShortcutsPatch: (shortcuts: ShortcutConfig) => void
+  onConflictCopy?: (names: string[]) => void
   getCurrentPrefs: () => QuizPreferences
 }
 
@@ -567,6 +568,9 @@ export class LocalSyncEngine {
               }
               if (merged.prefsPatch) this.callbacks.onPrefsPatch(merged.prefsPatch)
               if (merged.shortcutsPatch) this.callbacks.onShortcutsPatch(merged.shortcutsPatch)
+              if (merged.conflictCopies.length > 0) {
+                this.callbacks.onConflictCopy?.(merged.conflictCopies)
+              }
             }
             cfg.lastSeq = maxSeq
             cfg.opsSinceSnapshot += pullRes.ops.length
