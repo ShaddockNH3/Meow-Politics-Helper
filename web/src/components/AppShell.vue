@@ -4,15 +4,20 @@ import { GITHUB_REPO_URL } from '@/constants/links'
 import { useViewport } from '@/composables/useViewport'
 import { coursesState, totalIncorrectCount } from '@/stores/courses'
 import { quizState, startCourseSession } from '@/stores/quiz'
+import { syncNow, syncState } from '@/stores/sync'
 import { logout, popOverlay, pushOverlay, sessionState, showToast } from '@/stores/session'
 import {
+  AlertCircle,
   ArrowUpRight,
   BookOpen,
   Cat,
+  Cloud,
+  CloudOff,
   FolderKanban,
   Github,
   Inbox,
   LayoutGrid,
+  Loader2,
   LogOut,
   Menu,
   Plus,
@@ -78,6 +83,15 @@ onUnmounted(() => {
 })
 
 const currentView = computed(() => String(route.name || ''))
+
+const syncPillText = computed(() => {
+  if (syncState.phase === 'syncing') return '同步中…'
+  if (syncState.phase === 'offline') {
+    return syncState.pendingCount > 0 ? `待同步 ${syncState.pendingCount} 项` : '离线'
+  }
+  if (syncState.phase === 'error') return '同步受阻'
+  return syncState.deviceCount > 0 ? `已同步 · ${syncState.deviceCount} 台` : '已同步'
+})
 
 function closeDrawers() {
   leftDrawerOpen.value = false
@@ -227,6 +241,22 @@ defineExpose({
         </div>
 
         <div class="pt-3 flex flex-col gap-0.5 hairline-t">
+          <button
+            v-if="syncState.enabled"
+            type="button"
+            class="nav-row focus-ring mb-0.5"
+            :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
+            :title="syncState.lastError || '点击立即同步或管理设备'"
+            @click="syncState.phase === 'error' ? go('settings') : syncNow()"
+          >
+            <span class="inline-flex items-center gap-2 min-w-0">
+              <Loader2 v-if="syncState.phase === 'syncing'" :size="13" class="animate-spin shrink-0" />
+              <AlertCircle v-else-if="syncState.phase === 'error'" :size="13" class="shrink-0" />
+              <CloudOff v-else-if="syncState.phase === 'offline'" :size="13" class="shrink-0" />
+              <Cloud v-else :size="13" class="shrink-0" />
+              <span class="text-xs tnum truncate">{{ syncPillText }}</span>
+            </span>
+          </button>
           <button
             type="button"
             class="nav-row focus-ring"
@@ -423,6 +453,21 @@ defineExpose({
           </div>
 
           <div class="pt-3 flex flex-col gap-0.5 hairline-t">
+            <button
+              v-if="syncState.enabled"
+              type="button"
+              class="nav-row focus-ring mb-0.5"
+              :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
+              @click="go('settings')"
+            >
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <Loader2 v-if="syncState.phase === 'syncing'" :size="13" class="animate-spin shrink-0" />
+                <AlertCircle v-else-if="syncState.phase === 'error'" :size="13" class="shrink-0" />
+                <CloudOff v-else-if="syncState.phase === 'offline'" :size="13" class="shrink-0" />
+                <Cloud v-else :size="13" class="shrink-0" />
+                <span class="text-xs tnum truncate">{{ syncPillText }}</span>
+              </span>
+            </button>
             <button type="button" class="nav-row focus-ring" @click="go('banks')">
               <span class="inline-flex items-center gap-2">
                 <FolderKanban :size="14" />

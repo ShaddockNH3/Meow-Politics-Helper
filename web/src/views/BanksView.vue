@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { IS_STATIC_MODE, api } from '@/api'
 import AppShell from '@/components/AppShell.vue'
+import ShareBankDialog from '@/components/sync/ShareBankDialog.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { builtinCourses, customCourses, refreshCourses } from '@/stores/courses'
 import { startCourseSession } from '@/stores/quiz'
 import { sessionState, showToast } from '@/stores/session'
 import type { BankInfo } from '@/types/quiz'
-import { BookOpen, Pencil, Play, Plus, Trash2 } from 'lucide-vue-next'
+import { BookOpen, Pencil, Play, Plus, Share2, Trash2 } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -14,6 +15,13 @@ const router = useRouter()
 const deleteTarget = ref<BankInfo | null>(null)
 const deleteOpen = ref(false)
 const deleting = ref(false)
+const shareTarget = ref<BankInfo | null>(null)
+const shareOpen = ref(false)
+
+function openShare(course: BankInfo) {
+  shareTarget.value = course
+  shareOpen.value = true
+}
 
 onMounted(async () => {
   await refreshCourses()
@@ -99,6 +107,14 @@ async function startCourse(courseKey: string) {
               <button
                 type="button"
                 class="btn-secondary px-2.5 py-1.5 text-xs focus-ring"
+                @click="openShare(course)"
+              >
+                <Share2 :size="12" />
+                <span>分享</span>
+              </button>
+              <button
+                type="button"
+                class="btn-secondary px-2.5 py-1.5 text-xs focus-ring"
                 @click="router.push({ name: 'bankEditor', params: { course: course.key } })"
               >
                 <Pencil :size="12" />
@@ -175,5 +191,7 @@ async function startCourse(courseKey: string) {
       :loading="deleting"
       @confirm="confirmDelete"
     />
+
+    <ShareBankDialog v-model:open="shareOpen" :course="shareTarget" />
   </AppShell>
 </template>

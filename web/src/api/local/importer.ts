@@ -1,3 +1,4 @@
+import { emitLocalMutation } from '@/sync/bus'
 import type {
   BankMeta,
   DeleteCoursePayload,
@@ -110,6 +111,12 @@ export async function importJSON(payload: ImportJSONPayload): Promise<ImportJSON
 
   customMap[courseKey] = { meta, chapters }
   saveCustomBanksMap(id, customMap)
+  emitLocalMutation(id, 'custom_bank', 'bank_upsert', {
+    course_key: courseKey,
+    meta,
+    chapters,
+    updated_at: Date.parse(meta.updated_at || now) || Date.now(),
+  })
 
   return {
     message: '题库已导入',
@@ -146,6 +153,7 @@ export async function saveCourse(payload: SaveCoursePayload): Promise<SaveCourse
   }
 
   const customMap = loadCustomBanksMap(id)
+  const prevUpdatedAt = Date.parse(customMap[courseKey]?.meta?.updated_at || '') || 0
   const now = new Date().toISOString()
   const meta: BankMeta = {
     course_key: courseKey,
@@ -160,6 +168,13 @@ export async function saveCourse(payload: SaveCoursePayload): Promise<SaveCourse
   customMap[courseKey] = { meta, chapters: compacted }
   saveCustomBanksMap(id, customMap)
   pruneIncorrectForCourse(id, courseKey, compacted)
+  emitLocalMutation(id, 'custom_bank', 'bank_upsert', {
+    course_key: courseKey,
+    meta,
+    chapters: compacted,
+    updated_at: Date.parse(now) || Date.now(),
+    base_updated_at: prevUpdatedAt || undefined,
+  })
 
   return {
     message: '题库已保存',
@@ -176,5 +191,9 @@ export async function deleteCourse(payload: DeleteCoursePayload): Promise<Messag
   delete customMap[courseKey]
   saveCustomBanksMap(id, customMap)
   setIncorrectBook(id, courseKey, [])
+  emitLocalMutation(id, 'custom_bank', 'bank_delete', {
+    course_key: courseKey,
+    deleted_at: Date.now(),
+  })
   return { message: '自定义题库及关联错题记录已移除' }
 }

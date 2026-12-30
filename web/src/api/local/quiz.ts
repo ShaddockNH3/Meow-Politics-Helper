@@ -1,3 +1,4 @@
+import { emitLocalMutation } from '@/sync/bus'
 import type {
   DeleteIncorrectPayload,
   IncorrectListItem,
@@ -58,9 +59,19 @@ function recordAnswer(
   entry.original_question_number = q.question_number
   if (correct) entry.correct_count += 1
   else entry.error_count += 1
-  entry.last_answered = new Date().toISOString()
+  const nowIso = new Date().toISOString()
+  entry.last_answered = nowIso
   stats[statKey] = entry
   saveStatsMap(userId, stats)
+
+  emitLocalMutation(userId, 'stats', 'stat_delta', {
+    course: courseKey,
+    chapter: chKey,
+    question_number: q.question_number,
+    correct_delta: correct ? 1 : 0,
+    error_delta: correct ? 0 : 1,
+    last_answered: nowIso,
+  })
 
   if (!correct) {
     const book = getIncorrectBook(userId, courseKey)
@@ -68,7 +79,7 @@ function recordAnswer(
       (item) => item.question_text === q.question_text && item.original_chapter === chKey,
     )
     if (!exists) {
-      book.push({
+      const rec = {
         course: courseKey,
         question_number: q.question_number,
         question_type: q.question_type,
@@ -77,9 +88,15 @@ function recordAnswer(
         correct_answer: q.correct_answer,
         original_chapter: chKey,
         user_answer: normalizeAnswer(userAnswer),
-        timestamp: new Date().toISOString(),
-      })
+        timestamp: nowIso,
+      }
+      book.push(rec)
       setIncorrectBook(userId, courseKey, book)
+      emitLocalMutation(userId, 'incorrect', 'incorrect_upsert', {
+        course: courseKey,
+        record: rec,
+        updated_at: Date.now(),
+      })
     }
   }
 }
@@ -104,7 +121,15 @@ export function deleteIncorrectItem(
     }
     return true
   })
-  if (removed) setIncorrectBook(userId, courseKey, next)
+  if (removed) {
+    setIncorrectBook(userId, courseKey, next)
+    emitLocalMutation(userId, 'incorrect', 'incorrect_delete', {
+      course: courseKey,
+      original_chapter: chapterKey,
+      question_number: questionNumber,
+      deleted_at: Date.now(),
+    })
+  }
   return removed
 }
 

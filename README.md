@@ -25,10 +25,10 @@
   <a href="https://github.com/ShaddockNH3/Meow-Politics-Helper/issues">反馈问题</a>
 </p>
 
-喵喵学习小助手（Meow-Politics-Helper）是面向福州大学政治课程选择题的刷题工具，内置毛概与习概共四套章节题库。前端基于 Vue 3、TypeScript、Tailwind CSS v4 与 Reka UI（`shadcn-vue` 底座）构建，后端采用 Go 与 CloudWeGo Hertz；同一份题库与界面同时支持 GitHub Pages 纯静态网页版和本地单文件服务端运行。
+喵喵学习小助手（Meow-Politics-Helper）是面向福州大学政治课程选择题的刷题工具，内置毛概与习概共四套章节题库。前端基于 Vue 3、TypeScript、Tailwind CSS v4 与 Reka UI（`shadcn-vue` 底座）构建，后端采用 Go 与 CloudWeGo Hertz；同一份题库与界面同时支持 **Cloudflare Workers 一体化在线版（`https://pol-quiz.attilio.cc`）** 和本地单文件服务端运行，并通过 6 位配对码实现全端端到端加密（E2EE）双向同步。
 
 > [!NOTE]
-> 在线网页版（[pol-quiz.attilio.cc](https://pol-quiz.attilio.cc)）无需安装或登录，答题记录、错题本与自定义题库仅保存在当前浏览器 localStorage 中；需要多账号隔离或局域网跨设备同步时，请使用本地单文件版。
+> 在线网页版（[pol-quiz.attilio.cc](https://pol-quiz.attilio.cc)）无需安装或注册账号，默认将学习数据保存在浏览器本地；如需跨设备或与本地单文件版互通，可在「设置 → 跨设备同步」开启同步并使用 6 位配对码配对。
 
 ## 🏗️ 架构概览
 
@@ -56,8 +56,8 @@
 | :--- | :--- | :--- |
 | 访问入口 | [pol-quiz.attilio.cc](https://pol-quiz.attilio.cc) | [GitHub Releases](https://github.com/ShaddockNH3/Meow-Politics-Helper/releases) |
 | 安装与登录 | 免下载、免登录 | 下载对应平台二进制，输入用户 ID |
-| 数据存储 | 当前浏览器 localStorage | 本机 user_data/&lt;用户ID&gt;/ 目录 |
-| 跨设备与多人共用 | 各自浏览器独立保存 | 同一局域网多端同步，账号数据隔离 |
+| 数据存储 | 浏览器本地（可选 E2EE 云端加密同步） | 本机 user_data/&lt;用户ID&gt;/ 目录（默认连线上同步） |
+| 跨设备与多人共用 | 6 位配对码无账号多端同步 | 6 位配对码与网页版互通，支持多账号隔离 |
 | 判分方式 | 浏览器本地判分 | Go / Hertz 服务端判分 |
 
 ### 内置题库
@@ -139,6 +139,31 @@ tmux new -s meow
 
 手机与电脑处于同一 Wi-Fi 或热点时，在左侧栏点击「手机访问」（或前往「设置 → 局域网访问」）查看局域网地址即可同步刷题。
 
+## 🌐 Cloudflare 一体化部署与跨设备同步
+
+项目现已内置 Cloudflare Workers 部署目录 `cloudflare/`（Workers Static Assets + 3 个 SQLite-backed Durable Objects：`PairingHub` / `SyncVault` / `ShareHub`），支持在免费额度内同时托管静态网页端与零知识端到端加密（E2EE）同步中枢：
+
+- **6 位配对码同步**（对标微信输入法）：无需注册账号，在「设置 → 跨设备同步」开启同步后生成 6 位数字配对码（或扫码），通过 `P-256 ECDH + HKDF-SHA256 + AES-256-GCM` 在设备间安全移交密钥，支持 4 位校验短码确认、设备列表管理与随时移除。
+- **全端平等互通**：Cloudflare 网页端（`https://pol-quiz.attilio.cc`）、其他浏览器以及本地 Go 单文件版（默认 `-sync-url https://pol-quiz.attilio.cc`）均可双向增量同步答题统计、错题本（LWW 墓碑防复活）、自定义题库（并发编辑保留冲突副本）、未完成刷题进度接力与偏好设置。
+- **恢复码兜底**：`MEOW1-` 恢复码内置 16-bit 校验和与零知识 HMAC 身份验证，所有设备丢失或清缓存后仍可找回云端密文。
+- **8 位题库只读分享码**：在「题库管理」点击自定义题库行的「分享」按钮即可生成 24 小时 / 7 天有效的 `XXXX-XXXX` 分享码与直达链接，对方在「导入题库 → 分享码导入」即可预览并一键导入。
+
+一键部署到 Cloudflare：
+
+```bash
+cd cloudflare
+pnpm install
+pnpm exec wrangler login
+cd .. && make deploy-cf
+```
+
+如需启用 GitHub Actions 自动部署（`.github/workflows/cloudflare.yml`），在仓库 **Settings → Secrets and variables → Actions** 中添加以下两个 Secrets：
+
+| Secret 名称 | 说明 |
+| :--- | :--- |
+| `CLOUDFLARE_API_TOKEN` | 具备 Workers Scripts 编辑权限的 Cloudflare API Token |
+| `CLOUDFLARE_ACCOUNT_ID` | 对应的 Cloudflare Account ID |
+
 ## 🛠️ 自定义题库与贡献
 
 ### 通过 JSON 导入
@@ -191,6 +216,7 @@ tmux new -s meow
 | `-port` | `8899` | HTTP 监听端口 |
 | `-addr` | 空 | 完整监听地址（如 `127.0.0.1:9000`，优先级高于 `-port`） |
 | `-data-dir` | `user_data` | 本地用户数据存储目录 |
+| `-sync-url` | `https://pol-quiz.attilio.cc` | 默认 Cloudflare 同步服务地址 |
 | `-no-browser` | `false` | 启动后不自动打开系统默认浏览器 |
 | `-version` | `false` | 输出版本号并退出 |
 
@@ -201,10 +227,13 @@ tmux new -s meow
 | 命令 | 说明 |
 | :--- | :--- |
 | `make build` | 构建前端并编译单文件二进制 Meow-Politics-Helper |
+| `make web-cf` | 构建 Cloudflare Workers 静态产物并导出题库 JSON |
 | `make test` | 运行 Go `vet` 与竞态测试（`go test -race ./...`） |
 | `make test-web` | 运行前端类型检查、Biome 规范检查与 Vitest 单测 |
+| `make test-cf` | 运行 Cloudflare Worker 类型检查与 Durable Objects 测试 |
+| `make deploy-cf` | 构建并部署 Cloudflare Workers + Durable Objects |
 | `make dev` | 启动 Vite 开发服务 |
-| `cd web && pnpm build:pages` | 构建 GitHub Pages 纯前端静态产物并导出题库 JSON |
+| `cd web && pnpm build:cf` | 构建 Cloudflare Workers 静态产物并导出题库 JSON |
 | `cd web && pnpm preview` | 本地预览静态网页版构建产物 |
 
 ### 目录结构
@@ -212,12 +241,15 @@ tmux new -s meow
 ```text
 main.go                  程序入口：参数解析、依赖装配与 Hertz 生命周期
 clean_outputs/           内置题库唯一数据源
-internal/biz/            Go / Hertz 后端分层（model / repo / service / mw / handler / router）
+internal/biz/            Go / Hertz 后端分层（model / repo / service / sync / mw / handler / router）
+cloudflare/              Cloudflare Workers + SQLite Durable Objects（PairingHub / SyncVault / ShareHub）
 web/                     Vue 3 + TypeScript + Tailwind CSS v4 + Reka UI 前端工程（pnpm）
   scripts/export-banks.mjs   将 clean_outputs 导出为静态 JSON
   src/api/client.ts          本地单文件版 HTTP API 客户端
   src/api/local/             静态版适配器拆分：storage / domain / banks / quiz / importer
-  src/stores/                拆分状态：session / courses / quiz
+  src/sync/                  WebCrypto E2EE 加密、IndexedDB、确定性合并引擎与传输层
+  src/components/sync/       同步设置卡片、6 位配对码弹窗、恢复码与分享码弹窗
+  src/stores/                拆分状态：session / courses / quiz / sync
   src/views/                 概览 / 刷题 / 错题本 / 复盘 / 题库管理 / 编辑器 / 导入 / 设置 / 登录
 docs/assets/             README 矢量封面与架构图
 docs/screenshots/        界面实机截图

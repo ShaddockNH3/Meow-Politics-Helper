@@ -1,5 +1,6 @@
 import { api } from '@/api'
 import { isMultiChoice } from '@/api/local/domain'
+import { emitLocalMutation } from '@/sync/bus'
 import type {
   AnswerRecord,
   OrderChoice,
@@ -103,9 +104,23 @@ watch(
   },
 )
 
+export const sessionExternalVersion = reactive({ count: 0 })
+
+export function applyRemoteSessionSnapshot(session: SavedQuizSession | null): void {
+  if (!sessionState.userId) return
+  try {
+    if (!session) localStorage.removeItem(sessionKey(sessionState.userId))
+    else localStorage.setItem(sessionKey(sessionState.userId), JSON.stringify(session))
+  } catch {
+    /* ignore */
+  }
+  sessionExternalVersion.count += 1
+}
+
 export function saveQuizSession(): void {
   if (quizState.mode !== 'quizMode' || !quizState.questions.length || !sessionState.userId) return
   const courseObj = coursesState.courses.find((c) => c.key === quizState.courseKey)
+  const savedAt = Date.now()
   const payload: SavedQuizSession = {
     course: quizState.courseKey,
     courseName: courseObj?.name || quizState.courseKey,
@@ -116,13 +131,18 @@ export function saveQuizSession(): void {
     answers: quizState.answers,
     flagged: quizState.flagged,
     results: quizState.results,
-    savedAt: Date.now(),
+    savedAt,
   }
   try {
     localStorage.setItem(sessionKey(sessionState.userId), JSON.stringify(payload))
   } catch {
     /* ignore quota errors */
   }
+  emitLocalMutation(sessionState.userId, 'session', 'session_update', {
+    session: payload,
+    saved_at: savedAt,
+    device_name: '',
+  })
 }
 
 export function readSavedSession(): SavedQuizSession | null {
@@ -153,6 +173,7 @@ export function getResumeSummary(): ResumeSummary | null {
     answered: Object.keys(saved.answers || {}).length,
     total: saved.questions.length,
     savedAt: saved.savedAt || Date.now(),
+    deviceName: saved.deviceName,
   }
 }
 
@@ -163,6 +184,11 @@ export function clearSavedSession(): void {
   } catch {
     /* ignore */
   }
+  emitLocalMutation(sessionState.userId, 'session', 'session_update', {
+    session: null,
+    saved_at: Date.now(),
+    device_name: '',
+  })
 }
 
 export function resumeSavedSession(): boolean {

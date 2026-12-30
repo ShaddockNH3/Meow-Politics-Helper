@@ -3,7 +3,8 @@ import CommandPalette from '@/components/ui/CommandPalette.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
 import { refreshCourses } from '@/stores/courses'
 import { isAuthenticated, sessionState } from '@/stores/session'
-import { onMounted, onUnmounted } from 'vue'
+import { initSync, stopSyncPolling } from '@/stores/sync'
+import { onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
@@ -20,15 +21,28 @@ function onGlobalKeydown(e: KeyboardEvent) {
   }
 }
 
+watch(
+  () => sessionState.userId,
+  (id) => {
+    if (id) {
+      void initSync()
+    } else {
+      stopSyncPolling()
+    }
+  },
+)
+
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown)
   if (isAuthenticated.value) {
     void refreshCourses()
+    void initSync()
   }
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
+  stopSyncPolling()
 })
 </script>
 

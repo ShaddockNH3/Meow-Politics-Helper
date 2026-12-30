@@ -30,7 +30,9 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: |
+            web/pnpm-lock.yaml
+            cloudflare/pnpm-lock.yaml
 
       - name: Verify & build frontend
         working-directory: web
@@ -40,6 +42,13 @@ jobs:
           pnpm lint
           pnpm test
           pnpm build
+
+      - name: Verify Cloudflare Worker & Durable Objects
+        working-directory: cloudflare
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
 
       - name: Vet & Test Go (with race detector)
         run: |

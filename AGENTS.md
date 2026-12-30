@@ -9,7 +9,7 @@
 Meow-Politics-Helper（喵喵学习小助手）采用单仓库双模式架构：
 
 - **后端（Go 1.24 + CloudWeGo Hertz 0.10.6）**：`main.go` 与 `internal/biz/`，编译为单文件二进制并提供多账号本地服务与服务端判分。
-- **前端（Vue 3.5 + Vite）**：`web/`，既可打包嵌入 Go 二进制，也可在 `VITE_STATIC_MODE=true` 下构建为 GitHub Pages 纯静态应用。
+- **前端（Vue 3.5 + Vite）**：`web/`，既可打包嵌入 Go 二进制，也可在 `VITE_STATIC_MODE=true` 下构建为 Cloudflare Workers Static Assets 在线应用（原 GitHub Pages 已于 v5.1 迁移移除）。
 
 任何重构与修改都必须严守以下 **4 条不可破坏的不变式**：
 
@@ -79,6 +79,7 @@ web/src/
 | **Phase 2（已完成）** | 前端工程底座与架构拆解 | 迁移 `pnpm` + TS + Biome + Vitest 与 Tailwind CSS v4 + `reka-ui`；建立纯白中性底 × 柔墨炭（`C = 0`）OKLCH Token；拆分 `api/local/`、`stores/`；接入 `vue-router` hash 模式与路由守卫 |
 | **Phase 3（已完成）** | 核心体验重构与 Bug 根治 | 按 `DESIGN.md` 完成概览、刷题工作台（可选单选即选即判且默认关闭、去重底栏、真实进度条、弹窗键盘隔离、手势切题、速刷遮挡自测）、新增错题本管理页、复盘页（刷新错题数再跳转）、导入实时校验、编辑器脏状态拦截、快捷键冲突检测 |
 | **Phase 4（已完成）** | 全链路验证与文档收尾 | 更新 `Makefile` 与 CI/Pages/Release workflows 为 `pnpm`；双模式构建与单测全绿、静态红线扫描通过、同步 `README.md` 与 `AGENTS.md` 并通过 `markdownlint`（后续可按需刷新 `docs/screenshots/` 实机截图） |
+| **Phase 5（已完成）** | Cloudflare 一体化部署与 E2EE 跨设备同步 | 新增 `cloudflare/`（Workers Static Assets + `PairingHub` / `SyncVault` / `ShareHub` SQLite DO）、WebCrypto / Go 标准库字节级互通的 `P-256 ECDH + HKDF-SHA256 + AES-256-GCM` 6 位配对码与 `MEOW1-` 恢复码、8 位自定义题库只读分享码，以及 `web/src/sync/` + `internal/biz/sync/` 双向增量同步 |
 
 ---
 
@@ -94,11 +95,11 @@ go test -race ./...
 ### 5.2 前端（重构前基线 vs 重构后目标）
 
 - **前端（类型、规范、单测与双模式构建）**：
-  - `cd web && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm build:pages`
+  - `cd web && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm build:cf`
 
 ### 5.3 单文件整合构建与文档校验
 
-- 整合构建：`make build`（如迁移 `pnpm`，需同步更新 `Makefile` 与 `.github/workflows/ci.yml`、`pages.yml`）
+- 整合构建：`make build`；Cloudflare 构建与测试：`make test-cf` / `make deploy-cf`（对应 `.github/workflows/ci.yml`、`cloudflare.yml`）
 - 文档规范：`markdownlint --fix <改动.md> && markdownlint <改动.md>`
 
 ---

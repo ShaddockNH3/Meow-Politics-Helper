@@ -10,6 +10,7 @@ import (
 
 	"quiz/internal/biz/model"
 	"quiz/internal/biz/service"
+	"quiz/internal/biz/sync"
 )
 
 // Handler 聚合表现层所需的业务服务（严禁持有 Repo 或底层文件系统句柄）。
@@ -18,6 +19,12 @@ type Handler struct {
 	Bank   *service.BankService
 	Quiz   *service.QuizService
 	System *service.SystemService
+	Sync   *sync.SyncManager
+}
+
+// SetSyncManager 注入可选的本地同步管理器。
+func (h *Handler) SetSyncManager(m *sync.SyncManager) {
+	h.Sync = m
 }
 
 // New 创建表现层处理器集合。

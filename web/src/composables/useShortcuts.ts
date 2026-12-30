@@ -69,6 +69,7 @@ export function cloneDefaultShortcuts(): ShortcutConfig {
   }
 }
 
+import { emitLocalMutation } from '@/sync/bus'
 const storageKey = (userId: string) => `quizAppShortcuts:${userId}`
 
 export function loadShortcuts(userId?: string): ShortcutConfig {
@@ -97,6 +98,10 @@ export function saveShortcuts(userId: string, shortcuts: ShortcutConfig): void {
   } catch {
     /* ignore */
   }
+  emitLocalMutation(userId, 'shortcuts', 'shortcuts_update', {
+    shortcuts: { ...shortcuts, options: { ...shortcuts.options } },
+    updated_at: Date.now(),
+  })
 }
 
 export function resetShortcuts(userId: string): ShortcutConfig {

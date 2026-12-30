@@ -1,4 +1,4 @@
-// Meow-Politics-Helper（喵喵学习小助手）v5.0：本地政治刷题助手。
+// Meow-Politics-Helper（喵喵学习小助手）v5.1：本地政治刷题助手。
 //
 // main 仅承担配置解析、三层依赖装配（Repo -> Service -> Handler -> Router）与 Hertz 生命周期管理。
 package main
@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/cloudwego/hertz/pkg/app/server"
 	"github.com/cloudwego/hertz/pkg/common/hlog"
@@ -22,6 +23,7 @@ import (
 	"quiz/internal/biz/repo"
 	"quiz/internal/biz/router"
 	"quiz/internal/biz/service"
+	"quiz/internal/biz/sync"
 )
 
 //go:embed clean_outputs web/dist
@@ -32,6 +34,7 @@ func main() {
 		addr        = flag.String("addr", "", "HTTP 监听地址（例如 0.0.0.0:8899，优先级高于 -port）")
 		port        = flag.String("port", "8899", "HTTP 监听端口")
 		dataDir     = flag.String("data-dir", "user_data", "本地用户数据保存目录")
+		syncURL     = flag.String("sync-url", "https://pol-quiz.attilio.cc", "默认 Cloudflare 同步服务地址")
 		noBrowser   = flag.Bool("no-browser", false, "启动时不自动打开系统默认浏览器")
 		showVersion = flag.Bool("version", false, "打印版本号并退出")
 	)
@@ -60,14 +63,22 @@ func main() {
 	recordRepo := repo.NewRecordRepo(fileStore)
 	sessionRepo := repo.NewSessionRepo()
 
-	// 2. 业务逻辑层（Service）
+	// 2. 业务逻辑层（Service）与跨设备同步引擎
 	userSvc := service.NewUserService(fileStore, recordRepo, sessionRepo)
 	bankSvc := service.NewBankService(bankRepo, recordRepo)
 	quizSvc := service.NewQuizService(bankRepo, recordRepo, sessionRepo)
 	systemSvc := service.NewSystemService(bindAddr)
 
+	syncMgr := sync.NewManager(fileStore, bankRepo, recordRepo, *syncURL)
+	userSvc.SetSyncNotifier(syncMgr)
+	bankSvc.SetSyncNotifier(syncMgr)
+	quizSvc.SetSyncNotifier(syncMgr)
+	syncMgr.StartBackground(15 * time.Second)
+	defer syncMgr.Stop()
+
 	// 3. 表现层与路由装配（Handler & Router）
 	hd := handler.New(userSvc, bankSvc, quizSvc, systemSvc)
+	hd.SetSyncManager(syncMgr)
 
 	distFS, err := fs.Sub(embeddedFS, "web/dist")
 	if err != nil {

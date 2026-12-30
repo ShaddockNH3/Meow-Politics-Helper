@@ -1,4 +1,5 @@
 import { IS_STATIC_MODE, LOCAL_USER_ID, api } from '@/api'
+import { emitLocalMutation } from '@/sync/bus'
 import type { QuizPreferences, SystemInfoResponse } from '@/types/quiz'
 import { computed, reactive } from 'vue'
 
@@ -117,6 +118,15 @@ export function popOverlay(): void {
 
 export function updatePreferences(patch: Partial<QuizPreferences>): void {
   Object.assign(sessionState.preferences, patch)
+  persistPreferences(sessionState.userId, sessionState.preferences)
+  emitLocalMutation(sessionState.userId, 'prefs', 'prefs_update', {
+    prefs: { ...sessionState.preferences },
+    updated_at: Date.now(),
+  })
+}
+
+export function applyRemotePreferences(prefs: QuizPreferences): void {
+  Object.assign(sessionState.preferences, prefs)
   persistPreferences(sessionState.userId, sessionState.preferences)
 }
 

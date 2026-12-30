@@ -12,7 +12,7 @@ import (
 )
 
 // AppVersion 是当前应用语义化版本号。
-const AppVersion = "5.0.0"
+const AppVersion = "5.1.0"
 
 // DefaultBindAddress 是默认 HTTP 监听地址。
 const DefaultBindAddress = "0.0.0.0:8899"

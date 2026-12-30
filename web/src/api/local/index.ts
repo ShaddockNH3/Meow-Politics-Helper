@@ -1,4 +1,5 @@
 import { DEFAULT_PROMPT } from '@/constants/prompt'
+import { emitLocalMutation } from '@/sync/bus'
 import type { ApiClient } from '@/types/quiz'
 import { getCourseDetail, listCourses } from './banks'
 import { deleteCourse, importJSON, saveCourse } from './importer'
@@ -39,7 +40,9 @@ export const localApi: ApiClient = {
   },
 
   async clearData(userId) {
-    clearUserLocalData(normalizeUserId(userId))
+    const id = normalizeUserId(userId)
+    clearUserLocalData(id)
+    emitLocalMutation(id, 'incorrect', 'incorrect_clear', { cleared_at: Date.now() })
     return { message: '错题本与答题统计已清空' }
   },
 

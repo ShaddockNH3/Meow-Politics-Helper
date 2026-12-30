@@ -15,6 +15,12 @@ type UserService struct {
 	store    *repo.FileStore
 	records  *repo.RecordRepo
 	sessions *repo.SessionRepo
+	syncer   SyncNotifier
+}
+
+// SetSyncNotifier 注入可选的同步旁路通知器。
+func (s *UserService) SetSyncNotifier(n SyncNotifier) {
+	s.syncer = n
 }
 
 // NewUserService 创建用户服务。
@@ -60,6 +66,9 @@ func (s *UserService) ClearUserData(ctx context.Context, userID string) (*model.
 		return nil, model.InternalError("清理用户数据时发生错误", err)
 	}
 	s.sessions.Clear(userID)
+	if s.syncer != nil {
+		s.syncer.OnUserDataCleared(userID)
+	}
 	hlog.CtxInfof(ctx, "用户 %s 的错题本与答题统计已完成备份清理", userID)
 	return &model.MessageResponse{Message: "用户数据（错题本和统计）已成功备份并清理"}, nil
 }

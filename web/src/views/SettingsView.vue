@@ -2,6 +2,7 @@
 import { IS_STATIC_MODE, api } from '@/api'
 import AppShell from '@/components/AppShell.vue'
 import AppSwitch from '@/components/ui/AppSwitch.vue'
+import SyncSettingsCard from '@/components/sync/SyncSettingsCard.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {
   type ShortcutConfig,
@@ -17,7 +18,14 @@ import { GITHUB_ISSUES_URL, GITHUB_REPO_LABEL, GITHUB_REPO_URL } from '@/constan
 import { clearSavedSession, resetQuizState } from '@/stores/quiz'
 import { loadNetworkInfo, sessionState, showToast, updatePreferences } from '@/stores/session'
 import { ArrowUpRight, Copy, Github, RotateCcw, Smartphone, Trash2 } from 'lucide-vue-next'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const autoPairCode = computed(() => {
+  const q = route.query.pair
+  return typeof q === 'string' ? q : ''
+})
 
 const shortcuts = ref<ShortcutConfig>(loadShortcuts(sessionState.userId))
 const capturingField = ref<string | null>(null)
@@ -183,6 +191,9 @@ onUnmounted(() => {
           />
         </div>
       </section>
+
+      <!-- 跨设备同步 -->
+      <SyncSettingsCard :auto-open-pair-code="autoPairCode" />
 
       <!-- 快捷键配置（支持冲突检测与 Esc 取消） -->
       <section class="surface-card p-5 flex flex-col gap-3">

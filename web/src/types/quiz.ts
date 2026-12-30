@@ -217,6 +217,7 @@ export interface SavedQuizSession {
   flagged?: Record<number, boolean>
   results: { answered: number; correct: number }
   savedAt: number
+  deviceName?: string
 }
 
 export interface ResumeSummary {
@@ -225,6 +226,7 @@ export interface ResumeSummary {
   answered: number
   total: number
   savedAt: number
+  deviceName?: string
 }
 
 export interface ApiClient {

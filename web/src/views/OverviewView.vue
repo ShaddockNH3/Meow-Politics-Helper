@@ -12,12 +12,13 @@ import {
   clearSavedSession,
   getResumeSummary,
   resumeSavedSession,
+  sessionExternalVersion,
   startCourseSession,
   startIncorrectSession,
 } from '@/stores/quiz'
 import type { ResumeSummary } from '@/types/quiz'
 import { ArrowRight, BookOpen, Play, RotateCcw, Trash2, Zap } from 'lucide-vue-next'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -35,6 +36,11 @@ function formatRelativeTime(ts: number): string {
   if (diffHr < 24) return `${diffHr} 小时前`
   return `${Math.floor(diffHr / 24)} 天前`
 }
+
+watch(
+  () => sessionExternalVersion.count,
+  () => syncResume(),
+)
 
 onMounted(async () => {
   await refreshCourses()
@@ -82,6 +88,7 @@ async function beginIncorrect(courseKey: string) {
             继续练习：{{ resumeInfo.courseName }}
           </div>
           <div class="text-xs mt-0.5 tnum" style="color: var(--text-muted);">
+            <span v-if="resumeInfo.deviceName">来自 {{ resumeInfo.deviceName }} · </span>
             已答 {{ resumeInfo.answered }} / {{ resumeInfo.total }} 题 · {{ formatRelativeTime(resumeInfo.savedAt) }}
           </div>
         </div>

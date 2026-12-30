@@ -1,7 +1,7 @@
 {
   "name": "meow-politics-helper-web",
   "private": true,
-  "version": "5.0.0",
+  "version": "5.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,10 +12,12 @@
     "test": "vitest run",
     "export:banks": "node scripts/export-banks.mjs",
     "build:pages": "VITE_STATIC_MODE=true vite build --base=./ && node scripts/export-banks.mjs",
+    "build:cf": "VITE_STATIC_MODE=true vite build && node scripts/export-banks.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "lucide-vue-next": "^1.0.0",
+    "qrcode": "^1.5.4",
     "reka-ui": "^2.2.0",
     "vue": "^3.5.45",
     "vue-router": "^4.5.0"
@@ -24,6 +26,7 @@
     "@biomejs/biome": "^1.9.4",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-vue": "^6.0.10",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.2",

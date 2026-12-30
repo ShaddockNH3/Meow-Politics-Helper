@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "meow-politics-helper",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PAIRING_HUB",
+        "class_name": "PairingHub"
+      },
+      {
+        "name": "SYNC_VAULT",
+        "class_name": "SyncVault"
+      },
+      {
+        "name": "SHARE_HUB",
+        "class_name": "ShareHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PairingHub", "SyncVault", "ShareHub"]
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "pol-quiz.attilio.cc",
+      "custom_domain": true
+    }
+  ]
+}

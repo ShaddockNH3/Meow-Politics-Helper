@@ -57,6 +57,27 @@ func Register(h *server.Hertz, webFS fs.FS, hd *handler.Handler) error {
 		api.POST("/incorrect_questions/review/start", hd.StartIncorrectReview)
 		api.POST("/incorrect_questions/review/submit_answer", hd.SubmitIncorrectAnswer)
 		api.POST("/incorrect_questions/delete", hd.DeleteIncorrectQuestion)
+
+		// 跨设备同步与题库只读分享码
+		api.GET("/sync/status", hd.SyncStatus)
+		api.POST("/sync/test", hd.SyncTest)
+		api.POST("/sync/vault/create", hd.SyncCreateVault)
+		api.POST("/sync/vault/recover", hd.SyncRecoverVault)
+		api.POST("/sync/now", hd.SyncNow)
+		api.POST("/sync/config", hd.SyncUpdateConfig)
+		api.POST("/sync/disable", hd.SyncDisable)
+		api.GET("/sync/recovery-code", hd.SyncRecoveryCode)
+		api.GET("/sync/devices", hd.SyncListDevices)
+		api.POST("/sync/devices/rename", hd.SyncRenameDevice)
+		api.POST("/sync/devices/revoke", hd.SyncRevokeDevice)
+		api.POST("/sync/pair/create", hd.SyncPairCreate)
+		api.POST("/sync/pair/claim", hd.SyncPairClaim)
+		api.GET("/sync/pair/status", hd.SyncPairStatus)
+		api.POST("/sync/pair/approve", hd.SyncPairApprove)
+		api.POST("/sync/pair/reject", hd.SyncPairReject)
+		api.POST("/share/create", hd.ShareCreate)
+		api.POST("/share/import", hd.ShareImport)
+		api.GET("/share/:code", hd.SharePreview)
 	}
 
 	if webFS != nil {

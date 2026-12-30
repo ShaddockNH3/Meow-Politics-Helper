@@ -18,6 +18,12 @@ import (
 type BankService struct {
 	banks   *repo.BankRepo
 	records *repo.RecordRepo
+	syncer  SyncNotifier
+}
+
+// SetSyncNotifier 注入可选的同步旁路通知器。
+func (s *BankService) SetSyncNotifier(n SyncNotifier) {
+	s.syncer = n
 }
 
 // NewBankService 创建题库业务服务。
@@ -142,6 +148,9 @@ func (s *BankService) ImportJSON(ctx context.Context, req *model.ImportJSONReque
 	if _, err := s.banks.SaveCustomPayload(req.UserID, courseKey, payload); err != nil {
 		return nil, err
 	}
+	if s.syncer != nil {
+		s.syncer.OnCustomBankSaved(req.UserID, courseKey, meta, chapters, 0)
+	}
 
 	hlog.CtxInfof(ctx, "用户 %s 导入 JSON 题库 %s (章节 %s, %d 题)", req.UserID, courseKey, chapterKey, len(questions))
 	return &model.ImportJSONResponse{
@@ -181,8 +190,14 @@ func (s *BankService) SaveCustomBank(ctx context.Context, req *model.SaveCustomC
 
 	now := time.Now().UTC().Format(time.RFC3339)
 	createdAt := now
-	if old, err := s.banks.LoadCustomPayload(req.UserID, req.Course); err == nil && old.Meta.CreatedAt != "" {
-		createdAt = old.Meta.CreatedAt
+	var prevUpdatedAt int64
+	if old, err := s.banks.LoadCustomPayload(req.UserID, req.Course); err == nil {
+		if old.Meta.CreatedAt != "" {
+			createdAt = old.Meta.CreatedAt
+		}
+		if t, parseErr := time.Parse(time.RFC3339, old.Meta.UpdatedAt); parseErr == nil {
+			prevUpdatedAt = t.UnixMilli()
+		}
 	}
 
 	meta := model.BankMeta{
@@ -206,6 +221,9 @@ func (s *BankService) SaveCustomBank(ctx context.Context, req *model.SaveCustomC
 	if pruneErr := s.records.PruneIncorrectForCourse(req.UserID, req.Course, bank.Chapters); pruneErr != nil {
 		hlog.CtxWarnf(ctx, "保存自定义题库后裁剪错题本失败 (user=%s, course=%s): %v", req.UserID, req.Course, pruneErr)
 	}
+	if s.syncer != nil {
+		s.syncer.OnCustomBankSaved(req.UserID, req.Course, meta, compactedChapters, prevUpdatedAt)
+	}
 
 	return &model.SaveCustomCourseResponse{
 		Message:   "题库已保存",
@@ -221,6 +239,9 @@ func (s *BankService) DeleteCustomBank(ctx context.Context, req *model.DeleteCus
 	}
 	if err := s.records.BackupCourseIncorrect(req.UserID, req.Course); err != nil {
 		hlog.CtxWarnf(ctx, "删除自定义题库 %s 后备份清理错题文件失败: %v", req.Course, err)
+	}
+	if s.syncer != nil {
+		s.syncer.OnCustomBankDeleted(req.UserID, req.Course)
 	}
 	hlog.CtxInfof(ctx, "用户 %s 已删除自定义题库 %s", req.UserID, req.Course)
 	return &model.MessageResponse{Message: "自定义题库及关联错题记录已清理"}, nil

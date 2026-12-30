@@ -1,6 +1,6 @@
 import type { BankMeta, IncorrectRecord, Question, QuestionStat } from '@/types/quiz'
 
-export const APP_VERSION = '5.0.0'
+export const APP_VERSION = '5.1.0'
 export const LOCAL_USER_ID = 'local'
 
 const STORAGE_PREFIX = 'meowStatic:v1:'

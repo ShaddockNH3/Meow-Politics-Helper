@@ -17,6 +17,12 @@ type QuizService struct {
 	banks    *repo.BankRepo
 	records  *repo.RecordRepo
 	sessions *repo.SessionRepo
+	syncer   SyncNotifier
+}
+
+// SetSyncNotifier 注入可选的同步旁路通知器。
+func (s *QuizService) SetSyncNotifier(n SyncNotifier) {
+	s.syncer = n
 }
 
 // NewQuizService 创建刷题业务服务。
@@ -97,9 +103,13 @@ func (s *QuizService) SubmitQuizAnswer(ctx context.Context, req *model.SubmitAns
 	}
 
 	correct := model.IsCorrect(question, req.UserAnswer)
-	if err := s.records.RecordAnswer(req.UserID, courseKey, question, model.NormalizeAnswer(req.UserAnswer), correct); err != nil {
+	normAns := model.NormalizeAnswer(req.UserAnswer)
+	if err := s.records.RecordAnswer(req.UserID, courseKey, question, normAns, correct); err != nil {
 		hlog.CtxErrorf(ctx, "用户 %s 记录答题结果失败: %v", req.UserID, err)
 		return nil, model.InternalError("保存答题记录失败", err)
+	}
+	if s.syncer != nil {
+		s.syncer.OnAnswerRecorded(req.UserID, courseKey, question, normAns, correct)
 	}
 
 	return &model.SubmitAnswerResponse{
@@ -196,6 +206,9 @@ func (s *QuizService) SubmitIncorrectAnswer(ctx context.Context, req *model.Subm
 			hlog.CtxWarnf(ctx, "用户 %s 自动移出错题失败: %v", req.UserID, delErr)
 		} else {
 			autoDeleted = deleted
+			if deleted && s.syncer != nil {
+				s.syncer.OnIncorrectDeleted(req.UserID, courseKey, chapterKey, qNumber)
+			}
 		}
 	}
 
@@ -292,6 +305,9 @@ func (s *QuizService) DeleteIncorrectQuestion(ctx context.Context, req *model.De
 	if err != nil {
 		hlog.CtxErrorf(ctx, "用户 %s 删除错题失败: %v", req.UserID, err)
 		return false, model.InternalError("删除错题失败", err)
+	}
+	if deleted && s.syncer != nil {
+		s.syncer.OnIncorrectDeleted(req.UserID, courseKey, req.OriginalChapter, req.OriginalQuestionNumber)
 	}
 	return deleted, nil
 }
