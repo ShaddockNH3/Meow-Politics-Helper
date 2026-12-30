@@ -14,6 +14,7 @@
   <a href="https://vuejs.org/"><img alt="Vue 3.5" src="https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat&logo=vuedotjs&logoColor=white"></a>
   <a href="https://tailwindcss.com/"><img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat&logo=tailwindcss&logoColor=white"></a>
   <a href="https://vite.dev/"><img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite&logoColor=white"></a>
+  <a href="https://workers.cloudflare.com/"><img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20DO-F38020?style=flat&logo=cloudflare&logoColor=white"></a>
   <a href="https://github.com/ShaddockNH3/Meow-Politics-Helper/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/ShaddockNH3/Meow-Politics-Helper?style=flat&color=262626"></a>
   <a href="./LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/License-MIT-6B7280?style=flat"></a>
 </p>
@@ -21,6 +22,7 @@
 <p align="center">
   <a href="https://pol-quiz.attilio.cc">在线刷题</a> ·
   <a href="#快速开始">快速开始</a> ·
+  <a href="#多端同步与题库分享">多端同步与分享</a> ·
   <a href="#内置题库">内置题库</a> ·
   <a href="https://github.com/ShaddockNH3/Meow-Politics-Helper/issues">反馈问题</a>
 </p>
@@ -36,7 +38,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/architecture-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./docs/assets/architecture-light.svg">
-    <img alt="双模式运行与数据流架构" src="./docs/assets/architecture-light.svg" width="840">
+    <img alt="全端互通与 Cloudflare 边缘同步架构" src="./docs/assets/architecture-light.svg" width="840">
   </picture>
 </div>
 
@@ -45,6 +47,8 @@
 - 三种学习流：速刷背题（支持遮挡自测）、闭卷答题（未完成进度自动保留）、错题本管理与专项重做（支持答对自动移出）
 - 全题型覆盖：单选题、多选题与不定项选择题，配备可筛选答题卡（全部 / 错题 / 未答）与实时统计面板
 - 三栏精修工作台：纯白中性底 × 柔墨炭单一浅色主题，支持 `⌘K` 全局命令面板、`⌘B` 折叠右栏、4 项独立偏好开关（`单选即选即判` 默认关，`答对自动下一题 / 速刷遮挡答案 / 错题自动移出` 默认开）
+- 6 位配对码 E2EE 多端同步：无需注册账号，通过 `P-256 ECDH + HKDF-SHA256 + AES-256-GCM` 在网页端与本地单文件版之间双向加密同步（含 `MEOW1-` 恢复码兜底）
+- 8 位题库只读分享码：自定义题库一键生成 24 小时 / 7 天有效的 `XXXX-XXXX` 分享码与直达链接，对方输入即可预览导入
 - 自定义题库管理：内置与后端同源的提示词（支持 `"不定项"`），支持 JSON 实时校验导入与脏状态拦截编辑器
 - 双模式共用源码：clean_outputs 是唯一内置题库源，合并至 main 后自动更新网页版与后续发行包
 
@@ -138,6 +142,8 @@ tmux new -s meow
 ```
 
 手机与电脑处于同一 Wi-Fi 或热点时，在左侧栏点击「手机访问」（或前往「设置 → 局域网访问」）查看局域网地址即可同步刷题。
+
+<a id="多端同步与题库分享"></a>
 
 ## 🌐 Cloudflare 一体化部署与跨设备同步
 
@@ -233,7 +239,6 @@ cd .. && make deploy-cf
 | `make test-cf` | 运行 Cloudflare Worker 类型检查与 Durable Objects 测试 |
 | `make deploy-cf` | 构建并部署 Cloudflare Workers + Durable Objects |
 | `make dev` | 启动 Vite 开发服务 |
-| `cd web && pnpm build:cf` | 构建 Cloudflare Workers 静态产物并导出题库 JSON |
 | `cd web && pnpm preview` | 本地预览静态网页版构建产物 |
 
 ### 目录结构
@@ -253,7 +258,7 @@ web/                     Vue 3 + TypeScript + Tailwind CSS v4 + Reka UI 前端�
   src/views/                 概览 / 刷题 / 错题本 / 复盘 / 题库管理 / 编辑器 / 导入 / 设置 / 登录
 docs/assets/             README 矢量封面与架构图
 docs/screenshots/        界面实机截图
-.github/workflows/       CI、Pages 静态部署与 Release 跨平台发布流程
+.github/workflows/       CI、Cloudflare 自动部署与 Release 跨平台发布流程
 ```
 
 ## 📄 许可证
