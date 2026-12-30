@@ -1,0 +1,437 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "唯物史观认为，人类的第一个历史活动是（）",
+        "options": {
+            "A": "吃喝穿住",
+            "B": "物质生活资料的生产",
+            "C": "人的自觉意识活动",
+            "D": "结成社会关系"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "20 世纪50 年代，北大荒人烟稀少、一片荒凉。由于人口剧增，生产力水平低下，吃饭问题成为中国面临的首要问题，于是人们不得不靠扩大耕地面积增加粮食产量，经过半个世纪的开垦，北大荒成了全国闻名的“北大仓”。然而由于过度开垦已经造成了许多生态问题。现在，黑龙江垦区全面停止开荒，退耕还“荒”。这说明（）",
+        "options": {
+            "A": "人与自然的和谐最终以恢复原始生态为归宿",
+            "B": "人们改造自然的一切行为都会遭到“自然界的报复”",
+            "C": "人在自然界面前总是处于被支配的地位",
+            "D": "人们应合理地调节人与自然之间的物质变换"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "在抗击“非典”的斗争中，许多患者被治愈后又捐出自己的血清，用于治疗其他患者，这说明（）",
+        "options": {
+            "A": "人的价值只体现在特定的场合和行为中",
+            "B": "人的价值必须以满足个人需要为前提",
+            "C": "人的价值是在满足自身和他人的需要中实现的",
+            "D": "人的价值表现了人的能力的大小"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "社会总资本扩大再生产的前提条件是（）",
+        "options": {
+            "A": "I(V + M) = IIC",
+            "B": "II(V + M) = IC",
+            "C": "I(V + M) > IIC",
+            "D": "II(V + M) > IC"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "把公司全部资本分为等额股份，股东以其出资额为限对公司承担责任，公司以其全部资产对公司的债务承担责任，这是（）",
+        "options": {
+            "A": "无限责任公司",
+            "B": "股份有限公司",
+            "C": "有限责任公司",
+            "D": "合伙制企业"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "新民主主义革命的中心内容是（）",
+        "options": {
+            "A": "没收封建地主阶级的土地归新民主主义国家所有",
+            "B": "没收官僚垄断资本归新民主主义国家所有",
+            "C": "没收封建地主阶级的土地归农民所有",
+            "D": "保护民族工商业"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "毛泽东首次明确提出“新民主主义革命”这一科学概念的著作是（）",
+        "options": {
+            "A": "《〈共产党人〉发刊词》",
+            "B": "《中国革命和中国共产党》",
+            "C": "《新民主主义论》",
+            "D": "《论联合政府》"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "在中国共产党七届二中全会上，毛泽东告诫全党：“务必使同志们继续地保持谦虚、谨慎、不骄、不躁的作风，务必使同志们继续地保持艰苦奋斗的作风。”其原因主要是（）",
+        "options": {
+            "A": "中国共产党即将成为执政党",
+            "B": "党的工作方式发生了变化",
+            "C": "全国大陆即将解放",
+            "D": "中国将由新民主主义社会转变为社会主义社会"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "在农业社会主义改造中建立的初级农业生产合作社属于（）",
+        "options": {
+            "A": "新民主主义性质",
+            "B": "社会主义萌芽性质",
+            "C": "半社会主义性质",
+            "D": "社会主义性质"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "贯彻“三个代表”重要思想，关键在（）",
+        "options": {
+            "A": "坚持党的先进性",
+            "B": "坚持执政为民",
+            "C": "坚持党的阶级性",
+            "D": "坚持与时俱进"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "“三个代表”重要思想是我们党的立党之本、执政之基、力量之源。这里的“本”、“基”、“源”，说到底就是（）",
+        "options": {
+            "A": "发展先进生产力",
+            "B": "发展先进文化",
+            "C": "人民群众的支持和拥护",
+            "D": "人民群众生活水平的提高"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "某员工在外资企业工作，年薪5 万元；利用业余时间在民营企业兼职，年薪2 万元；购买股票分得的红利2 万元；出租住房收入2 万元；转让一项技术收入1 万元。该员工一年的劳动收入为（）",
+        "options": {
+            "A": "12 万元",
+            "B": "9 万元",
+            "C": "8 万元",
+            "D": "7 万元"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "2003 年9 月通过全民公决否决了加入欧元区议案的欧盟国家是（）",
+        "options": {
+            "A": "瑞典",
+            "B": "丹麦",
+            "C": "英国",
+            "D": "希腊"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "2003 年6 月22 日至27 日，印度总理瓦杰帕伊对我国进行正式访问，这是印度总理10 年来首次访华，访问取得了成功，两国签署了（）",
+        "options": {
+            "A": "《中印关系原则和全面合作宣言》",
+            "B": "《中印联合新闻公报》",
+            "C": "《中印联合声明》",
+            "D": "《关于中国西藏地方和印度之间的通商和交通协定》"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "2003 年中国与欧盟关系有了进一步发展，其突出表现是（）",
+        "options": {
+            "A": "中国与欧盟领导人年度会晤机制起步",
+            "B": "中国与欧盟建立全面伙伴关系",
+            "C": "中国首次制定和发表《中国对欧盟政策文件》",
+            "D": "欧盟首次制定和发表《中国欧盟关系长期政策》"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "多选题",
+        "question_text": "2003 年6 月23 日，《城市生活无着的流浪乞讨人员救助管理办法》正式发布，并于8 月1 日正式实施。1982 年发布的《城市流浪乞讨人员收容遣送办法》同时被废止。这一变化体现了（）",
+        "options": {
+            "A": "政治文明的进步",
+            "B": "对人民群众根本利益的维护",
+            "C": "对人权的尊重和保护",
+            "D": "上层建筑不断变革完善的要求",
+            "E": "生产关系的根本变革"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "有一幅广告幽默画，画的是几个行人在看一家饭店外贴的告示，上写：“快进来吃饭吧，否则你我都得挨饿。”这幅广告画的寓意有（）",
+        "options": {
+            "A": "生产者和消费者是相互依存的",
+            "B": "生产和消费具有直接的同一性",
+            "C": "利己是人的一切活动的出发点",
+            "D": "商品交换活动背后隐藏着人与人的关系",
+            "E": "生产关系本质上是人与人之间的物质利益关系"
+        },
+        "correct_answer": "ABDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "社会主义市场经济中按劳分配的“劳”是指（）",
+        "options": {
+            "A": "不同形式的具体劳动",
+            "B": "通过价值形式来实现的劳动",
+            "C": "直接的社会劳动",
+            "D": "公有制企业的局部劳动",
+            "E": "劳动者实际支出的劳动"
+        },
+        "correct_answer": "BD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "利润转化为平均利润的过程，同时也是（）",
+        "options": {
+            "A": "资本有机构成提高的过程",
+            "B": "价值转化为生产价格的过程",
+            "C": "资本在不同部门之间发生转移的过程",
+            "D": "资本家集团重新瓜分剩余价值的过程",
+            "E": "超额利润消失的过程"
+        },
+        "correct_answer": "BCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "新民主主义革命和社会主义革命的关系是（）",
+        "options": {
+            "A": "新民主主义革命与社会主义革命可以“毕其功于一役”",
+            "B": "新民主主义革命和社会主义革命的任务相同",
+            "C": "两个革命之间需要有一个资本主义的过渡阶段",
+            "D": "新民主主义革命是社会主义革命的必要准备",
+            "E": "社会主义革命是新民主主义革命的必然趋势"
+        },
+        "correct_answer": "DE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "中国共产党在把马克思列宁主义基本原理与中国革命实际相结合的过程中，在学风问题上曾经反对过的主要错误倾向是（）",
+        "options": {
+            "A": "投降主义",
+            "B": "经验主义",
+            "C": "教条主义",
+            "D": "冒险主义",
+            "E": "机会主义"
+        },
+        "correct_answer": "BC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "在社会主义改造基本完成以后，正确处理人民内部矛盾成为国家政治生活的主题。中国共产党提出的正确处理人民内部矛盾的方针政策主要有（）",
+        "options": {
+            "A": "统筹兼顾、适当安排",
+            "B": "有理、有利、有节",
+            "C": "百花齐放、百家争鸣",
+            "D": "长期共存、相互监督",
+            "E": "和平共处五项原则"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "1959 年底至1960 年初，毛泽东在读苏联《政治经济学教科书》时，认为社会主义社会的发展阶段有（）",
+        "options": {
+            "A": "不发达的社会主义",
+            "B": "比较发达的社会主义",
+            "C": "发达的社会主义",
+            "D": "社会主义初级阶段",
+            "E": "社会主义高级阶段"
+        },
+        "correct_answer": "AB",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "社会主义精神文明在社会主义现代化建设中具有的重要战略地位和作用，表现在（）",
+        "options": {
+            "A": "为经济建设提供精神动力",
+            "B": "为现代化建设提供智力支持",
+            "C": "为现代化建设创造良好的社会环境",
+            "D": "为现代化建设的正确发展方向提供思想保证",
+            "E": "它是构成综合国力的重要方面"
+        },
+        "correct_answer": "ABCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "邓小平关于社会主义本质的论断体现了（）",
+        "options": {
+            "A": "解放生产力与发展生产力的统一",
+            "B": "生产力与生产关系的统一",
+            "C": "发展生产力与实现共同富裕的统一",
+            "D": "目的与手段的统一",
+            "E": "社会主义发展过程与最终目标的统一"
+        },
+        "correct_answer": "ABCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "我国新型工业化道路的内涵是（）",
+        "options": {
+            "A": "科技含量高",
+            "B": "经济效益好",
+            "C": "资源消耗低",
+            "D": "产值增加快",
+            "E": "环境污染少"
+        },
+        "correct_answer": "ABCE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "“股份制是现代企业的一种资本组织形式，不能笼统地说股份制是公有还是私有”，这一观点表明（）",
+        "options": {
+            "A": "由法人股东而不是个人股东构成的股份制是公有制",
+            "B": "公有制与私有制都可以通过股份制这一形式来实现",
+            "C": "有公有制经济参股的就是公有制",
+            "D": "股份制本身不具有公有还是私有的性质",
+            "E": "公有制经济占控股地位就具有明显的公有性"
+        },
+        "correct_answer": "BDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "“中东和平路线图”计划实施进程困难重重，主要原因有（）",
+        "options": {
+            "A": "以色列右翼势力的阻拦",
+            "B": "巴勒斯坦激进组织的干扰",
+            "C": "美国偏袒以色列",
+            "D": "伊拉克战争的爆发",
+            "E": "俄罗斯对“中东和平路线图”计划持反对态度"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "2003 年8 月27—29 日在北京举行的“六方会谈”，为和平解决朝鲜核问题迈出了重要一步，其主要收获有（）",
+        "options": {
+            "A": "确定了朝鲜半岛无核化的目标，同时也都认识到需要考虑和解决朝鲜在安全等方面提出的关切",
+            "B": "确认了通过对话以和平方式解决朝鲜半岛核问题的途径，维护半岛的和平与稳定",
+            "C": "原则赞同解决核问题采取分阶段、同步或并行实施的方针，探讨并确定公正合理的总体解决方案",
+            "D": "主张保持对话、建立信任、减少分歧、扩大共识，在和谈进程中不采取可能使局势升级或激化的言行",
+            "E": "美朝双方初步达成了签署互不侵犯条约的共识"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "中共十六届三中全会强调，完善社会主义市场经济体制的主要任务是（）",
+        "options": {
+            "A": "完善公有制为主体、多种所有制经济共同发展的基本经济制度",
+            "B": "建立有利于逐步改变城乡二元经济结构的体制，形成促进区域经济协调发展的机制",
+            "C": "建设统一开放竞争有序的现代市场体系，完善宏观调控体系、行政管理体制和经济法律制度",
+            "D": "健全就业、收入分配和社会保障制度",
+            "E": "建立促进经济社会可持续发展的机制"
+        },
+        "correct_answer": "ABCDE",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

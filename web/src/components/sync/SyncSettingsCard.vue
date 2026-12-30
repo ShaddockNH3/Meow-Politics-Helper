@@ -5,6 +5,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {
   disableSync,
   enableNewVault,
+  openPairDialog,
   refreshDevices,
   renameSyncDevice,
   revokeSyncDevice,
@@ -34,7 +35,6 @@ import {
   Trash2,
 } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
-import PairDeviceDialog from './PairDeviceDialog.vue'
 import RecoveryDialog from './RecoveryDialog.vue'
 
 const props = withDefaults(
@@ -46,9 +46,6 @@ const props = withDefaults(
   },
 )
 
-const pairOpen = ref(false)
-const pairTab = ref<'host' | 'guest'>('host')
-const pairCode = ref('')
 const recoveryOpen = ref(false)
 const recoveryMode = ref<'export' | 'restore'>('export')
 const advancedOpen = ref(false)
@@ -76,9 +73,7 @@ watch(
   () => props.autoOpenPairCode,
   (code) => {
     if (code && code.replace(/\D/g, '').length === 6) {
-      pairTab.value = 'guest'
-      pairCode.value = code
-      pairOpen.value = true
+      openPairDialog({ tab: 'guest', code })
     }
   },
   { immediate: true },
@@ -148,9 +143,7 @@ async function handleSaveServerUrl() {
 }
 
 function openPair(tab: 'host' | 'guest') {
-  pairTab.value = tab
-  pairCode.value = ''
-  pairOpen.value = true
+  openPairDialog({ tab, code: '' })
 }
 
 function openRecovery(mode: 'export' | 'restore') {
@@ -499,14 +492,6 @@ onMounted(() => {
         </div>
       </div>
     </template>
-
-    <PairDeviceDialog
-      v-model:open="pairOpen"
-      :initial-tab="pairTab"
-      :initial-code="pairCode"
-      :server-url="serverInput"
-      @paired="refreshDevices"
-    />
 
     <RecoveryDialog
       v-model:open="recoveryOpen"

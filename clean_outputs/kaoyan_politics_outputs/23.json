@@ -1,0 +1,437 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "马克思主义哲学创立后，开始出现了（）",
+        "options": {
+            "A": "唯物论与唯心论的对立",
+            "B": "可知论与不可知论的对立",
+            "C": "辩证法与形而上学的对立",
+            "D": "唯物史观与唯心史观的对立"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "在人与世界的相互作用中，人与世界同时得到了改变，并获得日益丰富的内容。造成这一变化的基础是（）",
+        "options": {
+            "A": "自然界自身的运动",
+            "B": "人的意识的能动作用",
+            "C": "人的实践活动",
+            "D": "工具的制造与使用"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "人的视觉感官有感觉外界物体的光和颜色的功能。可见光的波长范围一般是380nm（纳米）∼780nm，称为可见光谱。在可见光谱范围内，不同波长的辐射使人感觉到不同的颜色，一般来说，700nm 为红色，580nm 为黄红，510nm 为绿色，470nm 为蓝色，400nm 为紫色。这种现象表明（）",
+        "options": {
+            "A": "人只能认识外界物体作用于感官形成的感觉",
+            "B": "人的感觉所具有的生理阈限是人的认识能力的界限",
+            "C": "人的感觉中包含着对外界事物信息的选择、加工和转换",
+            "D": "人所形成的关于事物的感觉是人自身生理活动的结果"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "生产力的社会条件中，最基本最重要的是（）",
+        "options": {
+            "A": "政治法律制度",
+            "B": "生产关系",
+            "C": "历史文化传统",
+            "D": "伦理道德规范"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "商品内在的使用价值和价值的矛盾，其完备的外在表现是（）",
+        "options": {
+            "A": "商品与商品的对立",
+            "B": "具体劳动与抽象劳动的对立",
+            "C": "私人劳动与社会劳动的对立",
+            "D": "商品与货币的对立"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "生产资本构成 | 价值（单位：万元） | 年周转次数\n固定资本 | 1000 | —\n其中：厂房 | 300 | 1/20\n机器 | 600 | 1/10\n小工具 | 100 | 1/4\n流动资本 | 500 | 3.4\n根据上述资料该企业预付资本总周转次数为（）",
+        "options": {
+            "A": "1.0 次",
+            "B": "1.2 次",
+            "C": "1.3 次",
+            "D": "1.4 次"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "在土地的资本主义经营垄断下，由于在同一块土地上连续追加投资的劳动生产率不同而形成的地租是（）",
+        "options": {
+            "A": "级差地租I",
+            "B": "级差地租II",
+            "C": "绝对地租",
+            "D": "垄断地租"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "中国共产党领导的新民主主义革命的根本目的是（）",
+        "options": {
+            "A": "推翻帝国主义、封建主义和官僚资本主义的统治",
+            "B": "改变中国半殖民地半封建社会的面貌",
+            "C": "建立新民主主义的人民共和国",
+            "D": "解放被束缚的生产力"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "在中国革命进程中，具有新民主主义革命和社会主义革命双重性质的事件是（）",
+        "options": {
+            "A": "没收地主阶级的土地归农民所有",
+            "B": "没收官僚资本归新民主主义国家所有",
+            "C": "没收帝国主义在华企业归新民主主义国家所有",
+            "D": "赎买民族工商业归人民民主专政国家所有"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "20 世纪90 年代，我国对外开放进入新阶段的标志是（）",
+        "options": {
+            "A": "形成全方位、多层次、宽领域的对外开放格局",
+            "B": "我国进入世界十大贸易国行列",
+            "C": "引进外资规模居发展中国家首位",
+            "D": "形成沿海、沿江、沿边对外开放的新格局"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "发展社会主义民主政治，最根本的是要（）",
+        "options": {
+            "A": "坚持党的领导、人民当家作主和依法治国的有机统一",
+            "B": "实现民主政治的制度化、规范化、程序化",
+            "C": "充分发挥人民群众的监督作用",
+            "D": "有领导、有步骤地推进政治体制改革"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "在社会主义初级阶段，非公有制经济是（）",
+        "options": {
+            "A": "社会主义公有制经济的补充",
+            "B": "社会主义市场经济的重要组成部分",
+            "C": "具有公有性质的经济",
+            "D": "逐步向公有制过渡的经济"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "我国经济与社会发展的根本出发点是（）",
+        "options": {
+            "A": "解放和发展生产力",
+            "B": "巩固社会主义制度",
+            "C": "提高人民生活水平",
+            "D": "增强综合国力"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "中国共产党十六大报告指出，贯彻“三个代表”重要思想，本质在（）",
+        "options": {
+            "A": "坚持以经济建设为中心",
+            "B": "坚持四项基本原则",
+            "C": "坚持改革开放",
+            "D": "坚持执政为民"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "中国共产党十六大报告指出，中国共产党坚持先进性和增强创造力的决定性因素是（）",
+        "options": {
+            "A": "坚持党的思想路线，解放思想、实事求是、与时俱进",
+            "B": "搞清楚什么是社会主义以及如何建设社会主义",
+            "C": "坚持党的基本路线和纲领",
+            "D": "加强和改进新形势下党的群众工作，巩固党的执政基础"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "多选题",
+        "question_text": "西周末年思想家史伯说“和实生物，同则不继，以它平它谓之和，故能丰长而物归之”。这里所包含的辩证法思想有（）",
+        "options": {
+            "A": "矛盾的同一是包含差别的同一",
+            "B": "对立面的同一是事物发展的动力",
+            "C": "不包含内部差别的事物就不能存在和发展",
+            "D": "矛盾的一方只有克服另一方才能达到统一",
+            "E": "事物是由不同方面、不同要素构成的统一体"
+        },
+        "correct_answer": "ABCE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "下列有关历史创造者的观点中，属于唯物史观的有（）",
+        "options": {
+            "A": "人人创造历史",
+            "B": "历史活动是群众的事业",
+            "C": "人们自己创造自己的历史",
+            "D": "人们总是在既定条件下创造历史",
+            "E": "尊重社会发展规律与尊重人民群众历史主体地位是一致的"
+        },
+        "correct_answer": "BCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "价值规律发挥作用的表现形式有（）",
+        "options": {
+            "A": "价格围绕价值上下波动",
+            "B": "价格围绕交换价值上下波动",
+            "C": "价格围绕成本价格上下波动",
+            "D": "市场价格围绕生产价格上下波动",
+            "E": "市场价格围绕垄断价格上下波动"
+        },
+        "correct_answer": "ADE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "G—W—G’ 之所以被称为资本的总公式，是因为它（）",
+        "options": {
+            "A": "既包括买的过程，又包括卖的过程",
+            "B": "既包括商品运动，又包括货币运动",
+            "C": "概括了各种资本运动的一般特征",
+            "D": "概括了资本流通与商品流通的共同特征",
+            "E": "体现了资本运动的根本目的"
+        },
+        "correct_answer": "CE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "在其他条件不变的情况下，资本有机构成的提高会导致（）",
+        "options": {
+            "A": "相对过剩人口的形成",
+            "B": "利润率提高",
+            "C": "可变资本在总资本中的比例的降低",
+            "D": "资本周转速度的减缓",
+            "E": "平均利润率下降"
+        },
+        "correct_answer": "ACDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "股票价格（）",
+        "options": {
+            "A": "与银行存款利息率成反比",
+            "B": "与预期股息收入成正比",
+            "C": "是股息收入的资本化",
+            "D": "是它所代表的实际资本价值的货币表现",
+            "E": "不是股票的票面额"
+        },
+        "correct_answer": "ABCE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "毛泽东思想、邓小平理论是中国化了的马克思主义，它们都（）",
+        "options": {
+            "A": "体现了马克思列宁主义的基本原理",
+            "B": "反映了近代中国的时代要求",
+            "C": "揭示了中国革命的特殊规律",
+            "D": "包含了中华民族的优秀思想",
+            "E": "包含了中国共产党人的实践经验"
+        },
+        "correct_answer": "ADE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "1945 年4 月，毛泽东在《论联合政府》中提出的党的优良作风有（）",
+        "options": {
+            "A": "理论和实践相结合的作风",
+            "B": "和人民群众紧密地联系在一起的作风",
+            "C": "谦虚、谨慎、戒骄、戒躁的作风",
+            "D": "自我批评的作风",
+            "E": "艰苦奋斗的作风"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "在社会主义条件下，中国共产党与各民主党派长期共存，是因为（）",
+        "options": {
+            "A": "无产阶级政党可以与资产阶级结成统一战线",
+            "B": "双方已有长期团结合作的历史",
+            "C": "各民主党派已成为致力于社会主义事业的党派",
+            "D": "各民主党派在政治上接受了共产党领导",
+            "E": "各民主党派可以发挥对共产党的监督作用"
+        },
+        "correct_answer": "BCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "我国现阶段分配制度中，按生产要素分配的依据是（）",
+        "options": {
+            "A": "存在多种所有制经济",
+            "B": "社会主义市场经济的要求",
+            "C": "各种生产要素都具有价值",
+            "D": "实行多种经营方式的要求",
+            "E": "各种生产要素在生产过程中都作出贡献"
+        },
+        "correct_answer": "ABDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "发展之所以成为中国共产党执政兴国的第一要务，是因为（）",
+        "options": {
+            "A": "发展是坚持党的先进性的要求",
+            "B": "发展是发挥社会主义制度优越性的要求",
+            "C": "发展是社会主义本质的要求",
+            "D": "发展决定着中国的前途和命运",
+            "E": "发展是实现民富国强的要求"
+        },
+        "correct_answer": "ABCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "中国共产党十六大报告提出的全面建设小康社会的目标有（）",
+        "options": {
+            "A": "国内生产总值至2020 年比2000 年翻两番",
+            "B": "依法治国基本方略得到全面落实",
+            "C": "全民族的思想道德素质、科学文化素质和健康素质明显提高",
+            "D": "推动整个社会走上生产发展、生活富裕、生态良好的文明发展道路",
+            "E": "基本实现现代化，建成富强民主文明的社会主义国家"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "中国共产党十六大提出建立公正合理的国际政治经济新秩序的主张有（）",
+        "options": {
+            "A": "政治上应相互尊重，共同协商",
+            "B": "经济上应相互促进，共同发展",
+            "C": "文化上应相互借鉴，共同繁荣",
+            "D": "安全上应相互信任，共同维护",
+            "E": "反对各种形式的霸权主义和强权政治"
+        },
+        "correct_answer": "ABCDE",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "2002 年9 月17 日，日本首相小泉纯一郎对朝鲜进行访问，发表《日朝平壤宣言》，《宣言》除决定重开日朝邦交正常化谈判外，其他内容还有（）",
+        "options": {
+            "A": "日本政府对过去在朝鲜实施的殖民统治表示深刻反省和诚挚道歉，在邦交正常化的谈判中真诚地就两国经济合作具体内容和规模进行协商",
+            "B": "对于1945 年以前发生的事，双方相互放弃一切财产损失追索权",
+            "C": "朝鲜将采取切实措施，以使关系到日本国民生命和安全的悬案问题不再发生",
+            "D": "为了一揽子解决朝鲜半岛核问题，双方确认遵守一切相关的国际决议，朝鲜表明了将冻结导弹试射的时限继续延长到2003 年以后的意向",
+            "E": "日、美、朝、韩即将就安全保障问题开展协商"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "2002 年6 月，上海合作组织在圣彼得堡召开峰会，签署了重要的政治、法律文件，其中有（）",
+        "options": {
+            "A": "边界地区裁减军事力量和增加信任措施的协定",
+            "B": "上海合作组织宪章",
+            "C": "打击恐怖主义、分裂主义和极端主义公约",
+            "D": "上海合作组织成员国元首宣言",
+            "E": "关于地区反恐怖机构的协定"
+        },
+        "correct_answer": "BDE",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

@@ -1,0 +1,464 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "世界上惟一不变的是变。这一论断的含义是（）",
+        "options": {
+            "A": "变是世界的本原",
+            "B": "世界上只有变，没有不变",
+            "C": "变是绝对的，不变是相对的",
+            "D": "变与不变是绝对对立的"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "“只有音乐才能激起人的音乐感；对于没有音乐感的耳朵说来，最美的音乐也毫无意义”。这表明（）",
+        "options": {
+            "A": "人的认识是主体与客体相互作用的过程和结果",
+            "B": "人的感觉能力决定认识的产生和发展",
+            "C": "人的认识能力是由人的生理结构决定的",
+            "D": "事物因人的感觉而存在"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "温家宝总理在给一位国务院参事的回信中，引用了两句诗：“知屋漏者在宇下，知政失者在草野。”这一古训蕴含的哲理是（）",
+        "options": {
+            "A": "人的经验是判断是非得失的根本尺度",
+            "B": "直接经验比间接经验更重要",
+            "C": "感性认识高于理性认识",
+            "D": "人民群众的直接经验即实践是认识的重要基础"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "“许多事情我们可以讲一千个理由、一万个理由，但老百姓吃不上饭，就没有理由。‘民以食为天’”。这段话表明（）",
+        "options": {
+            "A": "人们首先必须吃、喝、住、穿，然后才能从事政治、科学、艺术、宗教等等活动",
+            "B": "人的生理需求是历史的基础",
+            "C": "人的自然属性决定着人的本质",
+            "D": "人的物质欲望是社会发展的根本动力"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "某资本家投资100 万元，资本有机构成4 : 1，m′ = 100%，一年周转4 次，其年剩余价值量和年剩余价值率分别为（）",
+        "options": {
+            "A": "80 万，100%",
+            "B": "40 万，400%",
+            "C": "40 万，100%",
+            "D": "80 万，400%"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "商业资本作为一种独立的职能资本，也获得平均利润，其直接原因是（）",
+        "options": {
+            "A": "商业部门与产业部门之间的竞争和资本转移",
+            "B": "产业资本家为销售商品将部分利润让渡给商业资本家",
+            "C": "商业资本家加强对商业雇员的剥削",
+            "D": "产业部门将工人创造的一部分剩余价值分割给商业部门"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "现代企业制度的典型形式是（）",
+        "options": {
+            "A": "股份制",
+            "B": "股份合作制",
+            "C": "合伙制",
+            "D": "公司制"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "“墙上芦苇，头重脚轻根底浅；山间竹笋，嘴尖皮厚腹中空。”毛泽东在延安整风运动期间用这幅对联形象地讽刺了（）",
+        "options": {
+            "A": "主观主义的学风",
+            "B": "宗派主义的党风",
+            "C": "党八股的文风",
+            "D": "官僚主义的作风"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "中国新民主主义革命时期的统一战线包含着两个联盟。其中基本的、主要的联盟是（）",
+        "options": {
+            "A": "工人阶级同城市小资产阶级的联盟",
+            "B": "以工农联盟为主体的工人阶级同农民、小资产阶级等其他劳动人民的联盟",
+            "C": "以工农联盟为主体的工人阶级同农民、小资产阶级和民族资产阶级的联盟",
+            "D": "工人阶级同可以合作的非劳动人民的联盟"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "1939 年毛泽东在《中国革命和中国共产党》中指出，中国是在许多帝国主义国家的统治或半统治之下，实际上处于长期的不统一状态，再加上土地广大，其结果是（）",
+        "options": {
+            "A": "帝国主义侵略势力日益成为统治中国的决定性力量",
+            "B": "封建经济在社会经济生活中占着显然的优势",
+            "C": "经济、政治和文化的发展表现出极端的不平衡",
+            "D": "人民的贫困和不自由的程度是世界所少见的"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "要实现我国经济发展的战略目标，必须加快经济增长方式的转变，其核心是正确处理好（）",
+        "options": {
+            "A": "积累与消费关系",
+            "B": "投入与产出的关系",
+            "C": "速度与效益的关系",
+            "D": "数量与质量的关系"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "创新是一个民族进步的灵魂，是一个国家兴旺发达的不竭动力，也是一个政党永葆生机的源泉。创新包括理论创新、制度创新、技术创新、文化创新及其他各方面的创新。在各项创新中处于先导地位的是（）",
+        "options": {
+            "A": "科技创新",
+            "B": "制度创新",
+            "C": "文化创新",
+            "D": "理论创新"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "我国社会主义经济体制改革与政治体制改革的关系表现为（）",
+        "options": {
+            "A": "前者是目的，后者是手段",
+            "B": "前者是基础，后者是目标",
+            "C": "前者是内容，后者是形式",
+            "D": "二者相互依赖，相互配合"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "《中共中央关于制定国民经济和社会发展的第十一个五年规划的建议》提出，“十一五”时期要做到资源利用效率显著提高，单位国内生产总值能源消耗比“十五”期末降低（）",
+        "options": {
+            "A": "10% 左右",
+            "B": "20% 左右",
+            "C": "30% 左右",
+            "D": "40% 左右"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "2005 年10 月27 日，十届全国人大常委会审议通过《关于修改〈中华人民共和国个人所得税法〉的决定》将个人所得税工薪费用扣除标准调整为（）",
+        "options": {
+            "A": "800 元",
+            "B": "1200 元",
+            "C": "1600 元",
+            "D": "2000 元"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "单选题",
+        "question_text": "2005 年5 月底6 月初，欧盟成员国法国和荷兰先后在全民公决中以多数票否决了《欧盟宪法条约》，这一事件说明（）",
+        "options": {
+            "A": "欧盟已失去其吸引力",
+            "B": "法、荷两国民众对欧洲一体化建设现状不满",
+            "C": "法、荷两国将退出欧盟",
+            "D": "《欧盟宪法条约》与欧洲一体化进程背道而驰"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "人对物质世界的实践把握是在实践的运行过程中实现的，其基本环节有（）",
+        "options": {
+            "A": "区分实践活动的主体与客体",
+            "B": "确立实践目的和实践方案",
+            "C": "实践主体依据目的、方案，借助手段作用于客体",
+            "D": "完成、检验和评价实践活动的结果，进行反馈调节"
+        },
+        "correct_answer": "BCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "马克思指出：“一个社会即使探索到了本身运动的自然规律，⋯⋯它还是既不能跳过也不能用法令取消自然的发展阶段。但是它能缩短和减轻分娩的痛苦。”这表明（）",
+        "options": {
+            "A": "人类社会的发展是合规律性与合目的性的统一",
+            "B": "社会发展过程与自然界演变过程一样都是自觉的",
+            "C": "人的自觉选择在社会发展中具有重要作用",
+            "D": "人类总体历史进程是不可超越的"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "据报载，北京市×× 区开展以文化育文明的活动，通过文化资源孕育文明、群众文化哺育文明、文化兴区培育文明等三种途径，营造文明城区。这是因为（）",
+        "options": {
+            "A": "文化和文明是没有区别的",
+            "B": "文化中的积极成分构成文明",
+            "C": "文化和文明都是人类活动的结果",
+            "D": "文化进步程度与文明发展水平是同步的"
+        },
+        "correct_answer": "BCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "深圳青年歌手丛飞在8 年时间内，捐资上百万元资助了很多贫困山区的失学儿童，而自己却身患癌症，负债17 万元。有人这样评价他：“丛飞能够从帮助别人的过程中得到快乐。”丛飞的行为表明（）",
+        "options": {
+            "A": "人的价值不包含个人的价值选择和目标设计等主观方面",
+            "B": "人的价值的大小取决于对社会的贡献",
+            "C": "人的价值不仅表现在物质方面，更表现在精神方面",
+            "D": "社会价值的实现总是以个人价值的牺牲为代价"
+        },
+        "correct_answer": "BC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "在资本积累过程中，实现个别资本增大的形式是（）",
+        "options": {
+            "A": "资本循环",
+            "B": "资本积聚",
+            "C": "资本周转",
+            "D": "资本集中"
+        },
+        "correct_answer": "BD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "垄断资本主义的基本经济特征包括（）",
+        "options": {
+            "A": "垄断组织在经济生活中起决定作用",
+            "B": "资本输出有了特别重要的意义",
+            "C": "在金融资本的基础上形成金融寡头的统治",
+            "D": "垄断使竞争趋于缓和"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "社会主义市场经济条件下按劳分配的特点有（）",
+        "options": {
+            "A": "按劳分配中的“劳”不是直接的社会劳动",
+            "B": "按劳分配中的劳动量按照劳动者实际付出的劳动量来计量",
+            "C": "按劳分配在全社会范围内按统一标准实现",
+            "D": "按劳分配必须通过商品货币形式实现"
+        },
+        "correct_answer": "AD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "我国宏观经济调控政策有（）",
+        "options": {
+            "A": "财政政策",
+            "B": "货币政策",
+            "C": "产业政策",
+            "D": "收入政策"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "在土地革命战争后期和抗日战争时期，毛泽东思想得到系统总结和多方面展开而达到成熟。下列毛泽东的科学著作中，写于这个时期的有（）",
+        "options": {
+            "A": "《星星之火，可以燎原》",
+            "B": "《反对本本主义》",
+            "C": "《新民主主义论》",
+            "D": "《论联合政府》"
+        },
+        "correct_answer": "CD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "1948 年中国共产党制定了土地改革总路线。下列选项中对这一总路线所含内容理解正确的有（）",
+        "options": {
+            "A": "按照平分土地的原则，满足贫雇农的要求",
+            "B": "团结中农，允许中农保有比他人略多的土地",
+            "C": "没收地主土地，不再对地主分配土地",
+            "D": "实行耕者有其田，将土地的所有权分配给农民"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "中华人民共和国的成立标志着（）",
+        "options": {
+            "A": "半殖民地半封建社会结束",
+            "B": "中国进入新民主主义社会",
+            "C": "中国进入社会主义社会",
+            "D": "新民主主义革命基本胜利"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "“三个代表”重要思想深化了对中国特色社会主义的认识，表现在（）",
+        "options": {
+            "A": "进一步回答了什么是社会主义，怎样建设社会主义的问题",
+            "B": "明确提出了解放思想、实事求是的思想路线",
+            "C": "创造性地回答了建设一个什么样的党，怎样建设党的问题",
+            "D": "确定了党在社会主义初级阶段的基本路线"
+        },
+        "correct_answer": "AC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "“计划经济不等于社会主义，资本主义也有计划；市场经济不等于资本主义，社会主义也有市场”。邓小平这一论断的内涵是（）",
+        "options": {
+            "A": "计划和市场都属于社会基本制度的范畴",
+            "B": "计划和市场都是资源配置的方式",
+            "C": "计划和市场不是社会主义与资本主义的本质区别",
+            "D": "计划和市场是不能兼容的"
+        },
+        "correct_answer": "BC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "中国共产党领导的多党合作和政治协商制度，是我国的一项基本政治制度。多党合作的主要方式有（）",
+        "options": {
+            "A": "各民主党派和无党派民主人士参加人大、政协参与管理国家和参政议政",
+            "B": "共产党和各民主党派互派成员到对方担任领导职务",
+            "C": "共产党和各民主党派通过多种渠道实行政治协商和民主监督",
+            "D": "吸收各民主党派和无党派民主人士中的优秀人才到国家机关担任领导职务"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "31",
+        "question_type": "多选题",
+        "question_text": "农业、农村和农民问题始终是我国现代化建设的根本性问题，在现代化建设中必须依靠广大农民群众，因为（）",
+        "options": {
+            "A": "广大农民是我国现代化事业发展中人数最多的依靠力量",
+            "B": "工农联盟是人民民主专政的基础，也是实现社会主义现代化的保证",
+            "C": "农业是国民经济的基础，保证和支持着整个国民经济的运行和稳定发展",
+            "D": "没有农村的稳定和全面进步，就不可能有整个社会的稳定和全面进步"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "32",
+        "question_type": "多选题",
+        "question_text": "2005 年9 月15 日，国家主席胡锦涛在联合国成立60 周年首脑会议上，发表了《努力建设持久和平、共同繁荣的和谐世界》的讲话，他提出（）",
+        "options": {
+            "A": "坚持多边主义，实现共同安全",
+            "B": "坚持互利合作，实现共同繁荣",
+            "C": "坚持包容精神，共建和谐世界",
+            "D": "坚持积极稳妥方针，推进联合国改革"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "33",
+        "question_type": "多选题",
+        "question_text": "主要在越南、泰国等东南亚国家发生的禽流感于2005 年10 月扩散到欧洲、中国、中东及美洲等地。一直被认为是传染病“拒入”地带的俄罗斯、乌克兰、克罗地亚、希腊、瑞典和英国等欧洲国家也相继出现禽流感疫情，世界各国都感到了危机。这一事件表明（）",
+        "options": {
+            "A": "人类面临的全球性问题日益突出",
+            "B": "发展中国家的贫困直接导致了这一全球问题",
+            "C": "协商对话和携手合作是应对全球性问题的理性选择",
+            "D": "全球公共卫生能力建设亟待加强"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

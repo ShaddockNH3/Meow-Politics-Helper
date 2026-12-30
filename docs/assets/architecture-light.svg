@@ -28,8 +28,8 @@
     <text x="72" y="30" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.6" fill="#525252">SINGLE SOURCE</text>
     <text x="72" y="58" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#171717">clean_outputs/</text>
     <line x1="22" y1="74" x2="122" y2="74" stroke="#D4D4D8" stroke-width="1"/>
-    <text x="72" y="98" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;PingFang SC&apos;, &apos;Microsoft YaHei&apos;, sans-serif" font-size="12" fill="#525252">4 套内置题库</text>
-    <text x="72" y="118" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;PingFang SC&apos;, &apos;Microsoft YaHei&apos;, sans-serif" font-size="12" font-weight="600" fill="#171717">共 1,321 题</text>
+    <text x="72" y="98" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;PingFang SC&apos;, &apos;Microsoft YaHei&apos;, sans-serif" font-size="12" fill="#525252">5 套内置题库</text>
+    <text x="72" y="118" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &apos;PingFang SC&apos;, &apos;Microsoft YaHei&apos;, sans-serif" font-size="12" font-weight="600" fill="#171717">共 2,104 题</text>
   </g>
 
   <!-- Connectors from source to two client lanes -->

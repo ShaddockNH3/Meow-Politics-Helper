@@ -158,7 +158,7 @@ onUnmounted(() => {
         <div class="flex items-center justify-between gap-3 hairline-t pt-3.5">
           <div>
             <div class="text-sm" style="color: var(--text-primary);">答对自动下一题</div>
-            <div class="text-xs mt-0.5" style="color: var(--text-muted);">答对后延迟 350ms 自动切下一题</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">答对后立即切到下一题</div>
           </div>
           <AppSwitch
             :model-value="sessionState.preferences.autoNext"

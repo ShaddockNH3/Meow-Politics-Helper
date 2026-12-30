@@ -423,3 +423,15 @@ export async function importBankFromShare(
 export function getLocalDeviceName(): string {
   return IS_STATIC_MODE ? localEngine.getDeviceName() : syncState.deviceName
 }
+
+export const syncUiState = reactive({
+  pairDialogOpen: false,
+  pairInitialTab: 'host' as 'host' | 'guest',
+  pairInitialCode: '',
+})
+
+export function openPairDialog(opts?: { tab?: 'host' | 'guest'; code?: string }): void {
+  syncUiState.pairInitialTab = opts?.tab ?? (syncState.enabled ? 'host' : 'guest')
+  syncUiState.pairInitialCode = opts?.code ?? ''
+  syncUiState.pairDialogOpen = true
+}

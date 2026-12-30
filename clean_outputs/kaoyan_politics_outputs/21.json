@@ -1,0 +1,422 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "广大农民在致富奔小康的过程中深切体会到：“要富口袋，先富脑袋”，这一说法在哲学上的含义是（）",
+        "options": {
+            "A": "精神是第一性的，物质是第二性的",
+            "B": "精神的力量可以变成物质的力量",
+            "C": "精神的力量可以代替物质的力量",
+            "D": "先有精神，后有物质"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "“当一位杰出的老科学家说什么是可能的时候，他差不多总是对的；但当他说什么是不可能的时候，他差不多总是错的。”这一名言的哲学意蕴是（）",
+        "options": {
+            "A": "在科学研究中，经验是不可靠的",
+            "B": "事物的可能性是因人而异的",
+            "C": "世界上一切事物只有可能性，没有不可能性",
+            "D": "每代人所获得的真理性认识，既有绝对性，又有相对性"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "未来学家尼葛洛庞蒂说：“预测未来的最好办法就是把它创造出来。”从认识与实践的关系看，这句话对我们的启示是（）",
+        "options": {
+            "A": "认识总是滞后于实践",
+            "B": "实践是认识的先导",
+            "C": "实践高于认识",
+            "D": "实践与认识是合一的"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "第十届全国人大二次会议通过的宪法修正案，将“国家尊重和保障人权”写入宪法。这标志着（）",
+        "options": {
+            "A": "我国社会主义生产关系的完善",
+            "B": "我国社会主义政治文明的进步",
+            "C": "我国社会主义物质文明的发展",
+            "D": "我国社会主义精神文明的升华"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "在市场上，一台笔记本电脑的标价是12000 元，此时执行价值尺度职能的货币是（）",
+        "options": {
+            "A": "实在的货币",
+            "B": "信用货币",
+            "C": "观念上的货币",
+            "D": "现金"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "某企业有一台高精度磨床，价值为20000 元，使用年限为10 年，目前已使用2 年。这时由于生产该种设备的劳动生产率提高，所需社会必要劳动时间减少，其价值降为15000 元。此时，这台高精度磨床的物质磨损是（）",
+        "options": {
+            "A": "1000 元",
+            "B": "2000 元",
+            "C": "3000 元",
+            "D": "4000 元"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "社会主义社会实行按劳分配的前提条件是（）",
+        "options": {
+            "A": "旧的社会分工的存在，劳动还是谋生的手段",
+            "B": "社会主义生产力发展的水平",
+            "C": "社会主义生产资料公有制",
+            "D": "社会主义市场经济体制的建立"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "土地革命战争时期，毛泽东指出：“一国之内，在四周白色政权的包围中，有一小块或若干小块红色政权的区域长期地存在，这是世界各国从来没有的事。这种奇事的发生，有其独特的原因。”红色政权能够存在和发展的根本原因是（）",
+        "options": {
+            "A": "中国是一个经济政治发展极端不平衡的半殖民地半封建大国",
+            "B": "国民革命的政治影响及良好的群众基础",
+            "C": "全国革命形势的继续发展",
+            "D": "相当力量的正式红军的存在以及共产党组织的坚强有力和正确领导"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "建国初期，中国共产党在土地改革中对富农的政策是（）",
+        "options": {
+            "A": "征收富农多余的土地财产",
+            "B": "消灭富农经济",
+            "C": "保存富农经济",
+            "D": "限制富农经济"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "“我们的共产党和共产党领导的八路军、新四军，是革命的队伍。我们这个队伍完全是为着解放人民的，是彻底地为人民的利益工作的。”这段话所反映的思想观点是（）",
+        "options": {
+            "A": "一切为了群众，一切依靠群众",
+            "B": "从群众中来，到群众中去",
+            "C": "一切从实际出发，理论联系实际",
+            "D": "自力更生、艰苦奋斗"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "邓小平理论首要的基本理论问题是（）",
+        "options": {
+            "A": "发展才是硬道理",
+            "B": "发展是党执政兴国的第一要务",
+            "C": "解放生产力，发展生产力",
+            "D": "什么是社会主义，怎样建设社会主义"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "在社会主义市场经济条件下，坚持为人民服务的价值取向，关键是要（）",
+        "options": {
+            "A": "发扬艰苦奋斗的精神",
+            "B": "弘扬爱国主义精神",
+            "C": "正确处理国家、集体、个人三者之间的利益关系",
+            "D": "发扬顾全大局、诚信友爱、扶贫济困的精神"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "科学技术是第一生产力，国家之间的竞争更多的将是科技力量的竞争，归根到底是（）",
+        "options": {
+            "A": "经济实力的竞争",
+            "B": "人才的竞争",
+            "C": "军事实力的竞争",
+            "D": "政治实力的竞争"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "2003 年12 月31 日出台的《中共中央国务院关于促进农民增加收入若干政策的意见》提出，当前和今后一个时期做好农民增收工作的方针是（）",
+        "options": {
+            "A": "“粮食增产、农民增收、农业增效”",
+            "B": "“以工促农、以城带乡”",
+            "C": "“多予、少取、放活”",
+            "D": "“统筹、协调、扶持”"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "以色列议会于2004 年10 月26 日通过了沙龙总理提出的计划。根据计划，以色列将在2005 年底前撤出加沙地带所有的犹太人定居点和约旦河西岸4 个定居点。这一计划称为（）",
+        "options": {
+            "A": "双边行动计划",
+            "B": "单边行动计划",
+            "C": "“路线图”计划",
+            "D": "中东和平计划"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "多选题",
+        "question_text": "据媒体报道，美国哥伦比亚大学的社会学家利用互联网技术做了一次实验，证明只要通过“电子邮件的6 次信息接力”，一个人就可以同世界上任何一个陌生人联系上。这表明（）",
+        "options": {
+            "A": "世界是相互联系的统一整体",
+            "B": "事物之间的联系都是人为的",
+            "C": "世界的普遍联系是通过“中介”实现的",
+            "D": "信息是世界普遍联系的基础"
+        },
+        "correct_answer": "AC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "党的十六大指出，要不断深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识。这“三大规律”（）",
+        "options": {
+            "A": "是有层次的",
+            "B": "都是人的活动的规律",
+            "C": "是人们在改造社会的实践活动中创造的规律",
+            "D": "存在着个别、特殊和一般的关系"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "资本主义地租中的绝对地租（）",
+        "options": {
+            "A": "是农产品价值超过社会生产价格以上的超额利润",
+            "B": "形成的条件是农业资本有机构成低于社会平均的资本有机构成",
+            "C": "形成的原因是对土地的资本主义经营垄断",
+            "D": "来源于农业工人创造的剩余价值"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "在我国现存的所有制结构中，私营经济（）",
+        "options": {
+            "A": "不受公有制经济的影响和制约",
+            "B": "以生产资料私人占有和雇佣劳动为基础",
+            "C": "是由社会主义初级阶段的生产力发展状况决定其存在的",
+            "D": "是社会主义市场经济的重要组成部分"
+        },
+        "correct_answer": "BCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "规范市场秩序所要建立健全的社会信用制度要以（）",
+        "options": {
+            "A": "道德为支撑",
+            "B": "行政为主导",
+            "C": "产权为基础",
+            "D": "法律为保障"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "近代中国社会的阶级结构是“两头小中间大”，“两头”是指（）",
+        "options": {
+            "A": "无产阶级",
+            "B": "农民阶级",
+            "C": "地主大资产阶级",
+            "D": "城市小资产阶级"
+        },
+        "correct_answer": "AC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "在新民主主义革命时期，中国共产党的建设面临的特殊困难是（）",
+        "options": {
+            "A": "党的理论长时期准备不足",
+            "B": "中国社会封建思想的影响",
+            "C": "农民和小资产阶级出身的革命者大量入党，使党处于小资产阶级思想的包围之中",
+            "D": "共产国际在一段时期内存在的教条主义倾向对中国共产党的影响"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "1956 年召开的中共八大通过的政治报告指出，我国国内的主要矛盾是（）",
+        "options": {
+            "A": "工人阶级同民族资产阶级之间的矛盾",
+            "B": "人民对建立先进的工业国的要求同落后的农业国的现实之间的矛盾",
+            "C": "发展重工业和发展农业、轻工业之间的矛盾",
+            "D": "人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾"
+        },
+        "correct_answer": "BD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "坚持与时俱进，就是党的全部理论和全部工作要（）",
+        "options": {
+            "A": "体现时代性",
+            "B": "把握规律性",
+            "C": "富于创造性",
+            "D": "注重协调性"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "我国走新型工业化道路必须大力推进产业结构优化升级，形成新的产业格局，其主要内容有（）",
+        "options": {
+            "A": "以高新技术产业为先导",
+            "B": "以基础产业和制造业为支撑",
+            "C": "大力发展劳动密集型产业",
+            "D": "服务业全面发展"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "依法治国是党领导人民治理国家的基本方略，实行依法治国具有重大而深远的意义（）",
+        "options": {
+            "A": "依法治国是发展社会主义市场经济的客观要求",
+            "B": "依法治国是建设社会主义民主政治的基本保证",
+            "C": "依法治国是社会主义文明进步的重要标志",
+            "D": "依法治国是维护社会稳定、国家长治久安的重要保障"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "党的十六届四中全会通过的《中共中央关于加强党的执政能力建设的决定》指出，不断完善党的领导方式和执政方式，必须坚持（）",
+        "options": {
+            "A": "科学执政",
+            "B": "民主执政",
+            "C": "依法执政",
+            "D": "有效执政"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "加强党的执政能力建设，不断提高构建社会主义和谐社会的能力的主要内容包括（）",
+        "options": {
+            "A": "全面贯彻尊重劳动、尊重知识、尊重人才、尊重创造的方针，不断增强全社会的创造活力",
+            "B": "妥善协调各方面的利益关系，正确处理人民内部矛盾；健全工作机制，维护社会稳定",
+            "C": "加强社会建设和管理，推进社会管理体制创新",
+            "D": "坚持党的群众路线，加强和改进新形势下的群众工作"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "从2003 年8 月至2004 年6 月，朝核问题第一、二、三轮六方会谈均在北京举行，中国在解决朝核问题上发挥的作用主要有（）",
+        "options": {
+            "A": "提出了和平解决朝核问题的总体目标、方向和途径，并得到广泛认同",
+            "B": "推动形成了六方会谈框架，现已成为一个持续的过程",
+            "C": "发挥了作为东道主的斡旋和调停作用，得到各方面的肯定",
+            "D": "促成了朝韩双方《关于朝鲜半岛无核化共同宣言》的签订"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "坚持以人为本，这是科学发展观的本质和核心。以人为本，就是要把人民的利益作为一切工作的出发点和落脚点，不断满足人们的多方面需求和促进人的全面发展。具体地说，就是（）",
+        "options": {
+            "A": "在经济发展的基础上，不断提高人民群众物质文化生活水平和健康水平",
+            "B": "要尊重和保障人权，包括公民的政治、经济、文化权利",
+            "C": "要不断提高人们的思想道德素质、科学文化素质和健康素质",
+            "D": "要创造人们平等发展、充分发挥聪明才智的社会环境"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

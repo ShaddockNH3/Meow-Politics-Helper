@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppDialog from '@/components/ui/AppDialog.vue'
 import {
+  enableNewVault,
   pairApprove,
   pairClaim,
   pairCreate,
@@ -14,6 +15,7 @@ import type { PairGuestState, PairHostState } from '@/types/sync'
 import { Check, Copy, Laptop, Loader2, RefreshCw, ShieldCheck, Smartphone, X } from 'lucide-vue-next'
 import QRCode from 'qrcode'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 const props = withDefaults(
   defineProps<{
@@ -34,6 +36,7 @@ const emit = defineEmits<{
   paired: []
 }>()
 
+const router = useRouter()
 const tab = ref<'host' | 'guest'>(props.initialTab)
 const hostState = ref<PairHostState | null>(null)
 const guestState = ref<PairGuestState | null>(null)
@@ -259,16 +262,32 @@ async function submitGuestCode() {
   }
 }
 
+async function enableAndStartHost() {
+  busy.value = true
+  errorMsg.value = ''
+  try {
+    await enableNewVault(effectiveServerUrl.value)
+    await startHost()
+  } catch (err) {
+    errorMsg.value = err instanceof Error ? err.message : '开启同步失败'
+    busy.value = false
+  }
+}
+
+function goSyncSettings() {
+  emit('update:open', false)
+  void router.push({ name: 'settings' })
+}
+
 function switchTab(next: 'host' | 'guest') {
-  if (next === 'host' && !syncState.enabled) return
   stopTimers()
   errorMsg.value = ''
   hostState.value = null
   guestState.value = null
   tab.value = next
-  if (next === 'host') {
+  if (next === 'host' && syncState.enabled) {
     void startHost()
-  } else {
+  } else if (next === 'guest') {
     void nextTick(() => inputRefs.value[0]?.focus())
   }
 }
@@ -283,7 +302,7 @@ watch(
       errorMsg.value = ''
       return
     }
-    const targetTab = props.initialTab === 'host' && !syncState.enabled ? 'guest' : props.initialTab
+    const targetTab = props.initialTab
     tab.value = targetTab
     if (props.initialCode) {
       const clean = props.initialCode.replace(/\D/g, '').slice(0, 6)
@@ -292,7 +311,7 @@ watch(
       digits.value = ['', '', '', '', '', '']
     }
     if (targetTab === 'host') {
-      void startHost()
+      if (syncState.enabled) void startHost()
     } else if (props.initialCode && props.initialCode.replace(/\D/g, '').length === 6) {
       void submitGuestCode()
     } else {
@@ -318,7 +337,6 @@ onUnmounted(stopTimers)
         <button
           type="button"
           class="px-3 py-1 rounded-md text-xs focus-ring"
-          :disabled="!syncState.enabled"
           :style="
             tab === 'host'
               ? 'background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-weight: 550;'
@@ -345,7 +363,25 @@ onUnmounted(stopTimers)
       <!-- Host 生成模式 -->
       <div v-if="tab === 'host'" class="flex flex-col gap-4">
         <div
-          v-if="busy && !hostState"
+          v-if="!syncState.enabled"
+          class="py-6 flex flex-col items-center gap-3 text-center"
+        >
+          <p class="text-xs m-0" style="color: var(--text-muted);">
+            当前尚未开启跨设备同步，开启后将生成 6 位配对码与二维码
+          </p>
+          <button
+            type="button"
+            class="btn-primary px-4 py-2 text-sm focus-ring"
+            :disabled="busy"
+            @click="enableAndStartHost"
+          >
+            <Loader2 v-if="busy" :size="14" class="animate-spin" />
+            <span>{{ busy ? '正在开启…' : '开启同步并生成配对码' }}</span>
+          </button>
+        </div>
+
+        <div
+          v-else-if="busy && !hostState"
           class="py-10 flex items-center justify-center gap-2 text-sm"
           style="color: var(--text-muted);"
         >
@@ -555,5 +591,10 @@ onUnmounted(stopTimers)
         <span>{{ errorMsg }}</span>
       </div>
     </div>
+    <template #footer>
+      <button type="button" class="btn-ghost px-3 py-1.5 text-xs focus-ring" @click="goSyncSettings">
+        同步设置
+      </button>
+    </template>
   </AppDialog>
 </template>

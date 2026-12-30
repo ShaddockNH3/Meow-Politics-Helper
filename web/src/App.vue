@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import PairDeviceDialog from '@/components/sync/PairDeviceDialog.vue'
 import CommandPalette from '@/components/ui/CommandPalette.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
 import { refreshCourses } from '@/stores/courses'
 import { isAuthenticated, sessionState } from '@/stores/session'
-import { initSync, stopSyncPolling } from '@/stores/sync'
+import { initSync, refreshDevices, stopSyncPolling, syncUiState } from '@/stores/sync'
 import { onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -48,6 +49,12 @@ onUnmounted(() => {
 
 <template>
   <RouterView />
+  <PairDeviceDialog
+    v-model:open="syncUiState.pairDialogOpen"
+    :initial-tab="syncUiState.pairInitialTab"
+    :initial-code="syncUiState.pairInitialCode"
+    @paired="() => void refreshDevices()"
+  />
   <CommandPalette />
   <ToastHost />
 </template>

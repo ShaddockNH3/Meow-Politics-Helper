@@ -22,8 +22,15 @@ func TestBuiltinBanksRealDirectory(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListForUser 失败: %v", err)
 	}
-	if len(list) < 4 {
-		t.Fatalf("内置题库至少应有 4 门（毛概 + 3 套习概），实际 %d", len(list))
+	if len(list) < 5 {
+		t.Fatalf("内置题库至少应有 5 门（毛概 + 3 套习概 + 考研政治真题），实际 %d", len(list))
+	}
+	if list[0].Key != "maogai" {
+		t.Errorf("毛概应排在首位，实际首位为 %s", list[0].Key)
+	}
+	last := list[len(list)-1]
+	if last.Key != "kaoyan_politics" {
+		t.Errorf("考研政治真题应排在末尾，实际末位为 %s", last.Key)
 	}
 	for _, b := range list {
 		if b.QuestionCount() == 0 {
@@ -32,6 +39,26 @@ func TestBuiltinBanksRealDirectory(t *testing.T) {
 		if len(b.ChapterNames) == 0 {
 			t.Errorf("内置题库 %s 缺少 chapter_names 元数据", b.Key)
 		}
+	}
+
+	ky, ok := banks.GetForUser("", "kaoyan_politics")
+	if !ok {
+		t.Fatal("未找到 kaoyan_politics 内置题库")
+	}
+	if ky.Name != "考研政治真题" || ky.Category != "考研" || ky.MaxChapter != 23 || ky.QuestionCount() != 783 {
+		t.Fatalf("kaoyan_politics 元信息异常: name=%s cat=%s max=%d count=%d", ky.Name, ky.Category, ky.MaxChapter, ky.QuestionCount())
+	}
+	if ky.ChapterNames["0"] != "2026年真题" || ky.ChapterNames["23"] != "2003年真题" {
+		t.Fatalf("kaoyan_politics 章节应按 2026->2003 逆序排列，实际 0=%q 23=%q", ky.ChapterNames["0"], ky.ChapterNames["23"])
+	}
+	if len(ky.Chapters["0"]) != 33 || len(ky.Chapters["23"]) != 30 {
+		t.Fatalf("kaoyan_politics 题数异常: 2026=%d 2003=%d", len(ky.Chapters["0"]), len(ky.Chapters["23"]))
+	}
+	if _, hasE := ky.Chapters["23"][15].Options["E"]; !hasE {
+		t.Fatalf("2003 年第 16 题（多选）应包含选项 E: %+v", ky.Chapters["23"][15].Options)
+	}
+	if !model.IsCorrect(ky.Chapters["23"][15], "E, C, B, A") {
+		t.Fatalf("五选多选题判分异常: want=%q", ky.Chapters["23"][15].CorrectAnswer)
 	}
 }
 

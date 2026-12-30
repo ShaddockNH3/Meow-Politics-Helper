@@ -1,0 +1,464 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "马克思主义哲学与唯心主义哲学、旧唯物主义哲学的根本区别在于（）",
+        "options": {
+            "A": "坚持人的主体地位",
+            "B": "坚持用辩证发展的观点去认识世界",
+            "C": "坚持物质第一性、意识第二性",
+            "D": "坚持从客观的物质实践活动去理解现实世界"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "最近，由多国科学家组成的团队利用一台粒子加速器，让两束原子在一个圆环轨道上做高速运动，发现这些原子自身的时间确实比外界时间慢了。这项实验进一步证明了作为物质运动存在形式的时间具有（）",
+        "options": {
+            "A": "客观性",
+            "B": "有限性",
+            "C": "相对性",
+            "D": "一维性"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "在听完一位成功的企业家讲课后，一些来自企业的学员感到有些失望，便问他：“你讲的那些内容我们也差不多知道，可为什么我们之间的差距会那么大呢？”这位企业家回答说：“那是因为你们仅是知道，而我却做到了，这就是我们的差别。”这句话表明了实践高于理论认识，因为实践具有（）",
+        "options": {
+            "A": "普遍有效性",
+            "B": "客观规律性",
+            "C": "主体能动性",
+            "D": "直接现实性"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "“文化蕴藏着巨大的力，这种‘力’不同于物理学上的‘力’，物理的‘力’是人类用来‘化’自然界的，文化的‘力’是用来‘化’自身的。”这一说法表明（）",
+        "options": {
+            "A": "文化具有培育和塑造人的功能",
+            "B": "文化构造了人的本质",
+            "C": "文化是社会发展的主导力量",
+            "D": "文化是历史进步的源泉"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "马克思通过对资本主义生产中价值增殖过程的分析，把雇佣工人的劳动时间分为（）",
+        "options": {
+            "A": "生产使用价值的时间和生产价值的时间",
+            "B": "转移旧价值的时间和创造新价值的时间",
+            "C": "生产生产资料价值的时间和生产剩余价值的时间",
+            "D": "再生产劳动力价值的时间和生产剩余价值的时间"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "某块土地，地租为200 万元，土地价格为4000 万元。若银行存款利息率不变，该土地的地租增加到300 万元时，银行存款利息率和土地价格分别是（）",
+        "options": {
+            "A": "5%、9000 万元",
+            "B": "5%、6000 万元",
+            "C": "6%、9000 万元",
+            "D": "6%、6000 万元"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "在完善社会主义市场经济体制过程中，要加快建立覆盖城乡居民的社会保障体系，其基本目标是（）",
+        "options": {
+            "A": "保障人民基本生活",
+            "B": "促进社会经济增长",
+            "C": "实现充分就业",
+            "D": "使更多的劳动者拥有财产性收入"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "在孙中山的思想中，“平均地权”、“节制资本”属于（）",
+        "options": {
+            "A": "民族主义",
+            "B": "民权主义",
+            "C": "民生主义",
+            "D": "民主主义"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "1927 年9 月下旬，毛泽东率领秋收起义的部队来到江西省永新县三湾村，进行了著名的三湾改编，确立了人民军队建设的根本原则。这一原则是（）",
+        "options": {
+            "A": "党指挥枪",
+            "B": "官兵平等",
+            "C": "拥政爱民",
+            "D": "一切行动听指挥"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "我国对个体手工业进行社会主义改造的主要方式是（）",
+        "options": {
+            "A": "赎买",
+            "B": "统购统销",
+            "C": "公私合营",
+            "D": "合作化"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "我国社会主义改革是一场新的革命，其性质是（）",
+        "options": {
+            "A": "解放生产力，发展生产力",
+            "B": "社会主义基本制度的根本变革",
+            "C": "社会主义制度的自我完善和发展",
+            "D": "建立和完善社会主义市场经济体制"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "党的领导、人民当家作主和依法治国的统一性是由（）",
+        "options": {
+            "A": "社会主义初级阶段的基本国情决定的",
+            "B": "社会主义国家的本质决定的",
+            "C": "社会主义根本任务决定的",
+            "D": "社会主义国家的发展战略决定的"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "为研究和完善国家法定节假日制度，国家有关部门按照国务院的部署，通过有关网站进行问卷调查，并在部分城市进行了电话调查。在广泛进行民意调查的基础上，经过一年多的研究论证，确定了新的节假日调整方案。这体现的执政理念是（）",
+        "options": {
+            "A": "依法执政",
+            "B": "科学执政",
+            "C": "民主执政",
+            "D": "理性执政"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "民族精神是社会主义核心价值体系的重要内容之一，其核心是（）",
+        "options": {
+            "A": "爱国主义",
+            "B": "团结统一",
+            "C": "勤劳勇敢",
+            "D": "自强不息"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "党的十七大报告指出，我国新时期最显著的成就是（）",
+        "options": {
+            "A": "改革开放",
+            "B": "快速发展",
+            "C": "建立社会主义市场经济体制",
+            "D": "给人民带来更多福祉"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "单选题",
+        "question_text": "在2007 年1 月1 日欧盟第六次扩大时正式加入欧盟的国家是（）",
+        "options": {
+            "A": "罗马尼亚、波兰",
+            "B": "保加利亚、罗马尼亚",
+            "C": "波兰、爱沙尼亚",
+            "D": "爱沙尼亚、保加利亚"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "右边这幅漫画对于我们认识人与自然关系的警示意义在于（）",
+        "options": {
+            "A": "人类过分陶醉于对自然界的胜利将受到自然界的报复",
+            "B": "人与自然关系的紧张来自于不当的人类实践方式",
+            "C": "人与自然的关系本质上是对立的",
+            "D": "人类依附于自然是摆脱自身困境的根本出路"
+        },
+        "correct_answer": "AB",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "19 世纪英国作家惠兹里特说：“一个除了书本以外一无所知的纯粹学者，必然对书本也是无知的。”与这句话在内涵上相一致的名言还有（）",
+        "options": {
+            "A": "纸上得来终觉浅，绝知此事要躬行",
+            "B": "尽信书，则不如无书",
+            "C": "感觉到了的东西我们不能立刻理解它，只有理解了的东西才能更深刻地感觉它",
+            "D": "饱经风霜的老人与缺乏阅历的少年对同一句格言的理解是不同的"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "马克思主义哲学中的辩证法、认识论、历史观在本质上是一致的，体现这种一致性的公式有（）",
+        "options": {
+            "A": "个别——一般——个别",
+            "B": "实践——认识——实践",
+            "C": "群众——领导——群众",
+            "D": "团结——批评——团结"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "随着科学技术和经济全球化的发展，人类的交往活动日益普遍和深化，交往作为人类特有的活动和存在方式，对社会发展具有越来越重要的作用。主要表现在（）",
+        "options": {
+            "A": "交往促进生产力的发展",
+            "B": "交往推动社会关系的变革和改善",
+            "C": "交往是科学文化传承和发展的重要途径",
+            "D": "交往促进人自身的发展"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "同一劳动在同一时间内，当部门劳动生产率提高时会使（）",
+        "options": {
+            "A": "单位商品的价值量降低",
+            "B": "商品的使用价值量增加",
+            "C": "单位商品的价值量不变",
+            "D": "单位商品的价值量提高"
+        },
+        "correct_answer": "AB",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "通过对社会资本简单再生产实现过程中交换关系的分析，可以看出（）",
+        "options": {
+            "A": "Ic 是通过第I 部类内部交换实现的",
+            "B": "II(v + m) 是通过第II 部类内部交换实现的",
+            "C": "I(v + m) 是通过和II(v + m) 交换实现的",
+            "D": "I(v + m) 是通过和IIc 交换实现的"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "为了保持物价总水平的稳定，国家实施宏观调控可以采取的货币政策手段有（）",
+        "options": {
+            "A": "调整存贷款基准利率",
+            "B": "调整法定存款准备金率",
+            "C": "实施物价补贴",
+            "D": "调整再贴现率"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "为完善社会主义个人收入分配制度，确立生产要素按贡献参与分配是基于（）",
+        "options": {
+            "A": "各种生产要素都能创造价值",
+            "B": "要素所有权关系在经济上的体现",
+            "C": "市场经济配置资源的内在要求",
+            "D": "各种生产要素都具有价值"
+        },
+        "correct_answer": "BC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "在中国共产党的历史上，对毛泽东思想做出系统概括和阐述的党的文献有（）",
+        "options": {
+            "A": "《关于若干历史问题的决议》",
+            "B": "刘少奇在七大上所作的《关于修改党的章程的报告》",
+            "C": "邓小平在八大上所作的《关于修改党的章程的报告》",
+            "D": "《关于建国以来党的若干历史问题的决议》"
+        },
+        "correct_answer": "BD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "关于民主革命时期富农身份的界定，下列选项中正确的有（）",
+        "options": {
+            "A": "剥削雇农的剩余劳动，是农村中的资产阶级",
+            "B": "既是劳动者，又是剥削者",
+            "C": "自身不劳动，出租土地并放高利贷",
+            "D": "对雇农的剥削带有浓厚的半封建性"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "新中国建立之际，毛泽东提出的外交方针有（）",
+        "options": {
+            "A": "“一边倒”",
+            "B": "“反霸权主义”",
+            "C": "“打扫干净屋子再请客”",
+            "D": "“另起炉灶”"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "党的十七大报告指出，深入贯彻落实科学发展观，必须坚持（）",
+        "options": {
+            "A": "把发展作为党执政兴国的第一要务",
+            "B": "以人为本",
+            "C": "全面协调可持续",
+            "D": "统筹兼顾"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "党的十七大报告指出，十一届三中全会以来，中国共产党坚持马克思主义的思想路线，不断探索和回答的重大理论和实际问题是（）",
+        "options": {
+            "A": "什么是社会主义、怎样建设社会主义",
+            "B": "什么是现代化、怎样建设现代化",
+            "C": "建设什么样的党、怎样建设党",
+            "D": "实现什么样的发展、怎样发展"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "人民代表大会制度是我国的根本政治制度，这是因为（）",
+        "options": {
+            "A": "它直接体现我国人民民主专政的国家性质",
+            "B": "它能从根本上保证人民当家作主的权力",
+            "C": "它在制定国家其他各种制度中起着决定性的作用",
+            "D": "它能使广大人民在国家政治生活中直接行使民主权利"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "31",
+        "question_type": "多选题",
+        "question_text": "2005 年，胡锦涛主席就新形势下发展两岸关系提出的原则性意见是（）",
+        "options": {
+            "A": "坚持一个中国的原则决不动摇",
+            "B": "争取和平统一的努力决不放弃",
+            "C": "贯彻寄希望于台湾人民的方针决不改变",
+            "D": "反对“台独”分裂活动决不妥协"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "32",
+        "question_type": "多选题",
+        "question_text": "党的十七大报告指出，高举中国特色社会主义伟大旗帜，最根本的就是要坚持（）",
+        "options": {
+            "A": "中国特色社会主义道路",
+            "B": "实事求是的思想路线",
+            "C": "中国特色社会主义理论体系",
+            "D": "改革开放的战略方针"
+        },
+        "correct_answer": "AC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "33",
+        "question_type": "多选题",
+        "question_text": "2007 年2 月，胡锦涛主席在与苏丹总统巴希尔的会谈中提出，处理达尔富尔问题应该（）",
+        "options": {
+            "A": "尊重苏丹的主权和领土完整",
+            "B": "发挥非盟、联合国的建设性作用",
+            "C": "有利于促进达尔富尔地区局势稳定",
+            "D": "通过和平方式解决问题"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

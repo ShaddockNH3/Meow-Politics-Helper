@@ -1,15 +1,18 @@
+import { api } from '@/api'
 import type { OutputQuestion } from '@/types/quiz'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   answeredCount,
   hideQuickAnswer,
   isCurrentRevealed,
   jumpToQuestion,
+  pickOption,
   progressBarWidth,
   progressLabel,
   quizState,
   resetQuizState,
   revealQuickAnswer,
+  submitCurrentAnswer,
 } from '../quiz'
 import { sessionState, updatePreferences } from '../session'
 
@@ -73,5 +76,31 @@ describe('quickReview re-hide and progress tracking', () => {
     jumpToQuestion(0)
     expect(isCurrentRevealed.value).toBe(false)
     expect(answeredCount.value).toBe(1)
+  })
+})
+
+describe('autoNext immediate advance', () => {
+  beforeEach(() => {
+    resetQuizState()
+    quizState.mode = 'quizMode'
+    quizState.questions = makeQuestions(3)
+    sessionState.preferences.autoNext = true
+  })
+
+  it('advances immediately to the next question on correct answer without delay', async () => {
+    const spy = vi.spyOn(api, 'submitAnswer').mockResolvedValueOnce({
+      correct: true,
+      correct_answer: 'A',
+      message: 'ok',
+      auto_deleted: false,
+    })
+
+    pickOption('A')
+    await submitCurrentAnswer()
+
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(quizState.answers[0]?.correct).toBe(true)
+    expect(quizState.index).toBe(1)
+    spy.mockRestore()
   })
 })

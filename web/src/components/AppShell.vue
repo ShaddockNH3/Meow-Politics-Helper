@@ -4,7 +4,7 @@ import { GITHUB_REPO_URL } from '@/constants/links'
 import { useViewport } from '@/composables/useViewport'
 import { coursesState, totalIncorrectCount } from '@/stores/courses'
 import { quizState, startCourseSession } from '@/stores/quiz'
-import { syncNow, syncState } from '@/stores/sync'
+import { openPairDialog, syncState } from '@/stores/sync'
 import { logout, popOverlay, pushOverlay, sessionState, showToast } from '@/stores/session'
 import {
   AlertCircle,
@@ -21,6 +21,7 @@ import {
   LogOut,
   Menu,
   Plus,
+  QrCode,
   Search,
   Settings,
   Share2,
@@ -84,14 +85,19 @@ onUnmounted(() => {
 
 const currentView = computed(() => String(route.name || ''))
 
-const syncPillText = computed(() => {
-  if (syncState.phase === 'syncing') return '同步中…'
+const syncBadgeText = computed(() => {
+  if (syncState.phase === 'syncing') return '同步中'
   if (syncState.phase === 'offline') {
-    return syncState.pendingCount > 0 ? `待同步 ${syncState.pendingCount} 项` : '离线'
+    return syncState.pendingCount > 0 ? `待传 ${syncState.pendingCount}` : '离线'
   }
-  if (syncState.phase === 'error') return '同步受阻'
-  return syncState.deviceCount > 0 ? `已同步 · ${syncState.deviceCount} 台` : '已同步'
+  if (syncState.phase === 'error') return '受阻'
+  return syncState.deviceCount > 0 ? `${syncState.deviceCount} 台` : '已同步'
 })
+
+function handleOpenPair() {
+  closeDrawers()
+  openPairDialog()
+}
 
 function closeDrawers() {
   leftDrawerOpen.value = false
@@ -241,20 +247,21 @@ defineExpose({
         </div>
 
         <div class="pt-3 flex flex-col gap-0.5 hairline-t">
-          <button
-            v-if="syncState.enabled"
-            type="button"
-            class="nav-row focus-ring mb-0.5"
-            :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
-            :title="syncState.lastError || '点击立即同步或管理设备'"
-            @click="syncState.phase === 'error' ? go('settings') : syncNow()"
-          >
+          <button type="button" class="nav-row focus-ring" @click="handleOpenPair">
             <span class="inline-flex items-center gap-2 min-w-0">
-              <Loader2 v-if="syncState.phase === 'syncing'" :size="13" class="animate-spin shrink-0" />
-              <AlertCircle v-else-if="syncState.phase === 'error'" :size="13" class="shrink-0" />
-              <CloudOff v-else-if="syncState.phase === 'offline'" :size="13" class="shrink-0" />
-              <Cloud v-else :size="13" class="shrink-0" />
-              <span class="text-xs tnum truncate">{{ syncPillText }}</span>
+              <QrCode :size="14" class="shrink-0" />
+              <span class="truncate">配对设备</span>
+            </span>
+            <span
+              v-if="syncState.enabled"
+              class="inline-flex items-center gap-1 text-xs tnum shrink-0"
+              :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
+            >
+              <Loader2 v-if="syncState.phase === 'syncing'" :size="11" class="animate-spin shrink-0" />
+              <AlertCircle v-else-if="syncState.phase === 'error'" :size="11" class="shrink-0" />
+              <CloudOff v-else-if="syncState.phase === 'offline'" :size="11" class="shrink-0" />
+              <Cloud v-else :size="11" class="shrink-0" />
+              <span>{{ syncBadgeText }}</span>
             </span>
           </button>
           <button
@@ -290,39 +297,40 @@ defineExpose({
               <span>设置</span>
             </span>
           </button>
-          <button v-if="IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="shareLink">
-            <span class="inline-flex items-center gap-2">
-              <Share2 :size="14" />
-              <span>分享链接</span>
-            </span>
-          </button>
-          <a
-            :href="GITHUB_REPO_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="nav-row focus-ring no-underline"
-          >
-            <span class="inline-flex items-center gap-2">
-              <Github :size="14" />
-              <span>GitHub</span>
-            </span>
-            <ArrowUpRight :size="12" style="color: var(--text-muted);" />
-          </a>
-          <template v-if="!IS_STATIC_MODE">
-            <button type="button" class="nav-row focus-ring" @click="go('settings')">
+
+          <div class="mt-1 pt-1.5 flex flex-col gap-0.5 hairline-t">
+            <button v-if="IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="shareLink">
+              <span class="inline-flex items-center gap-2">
+                <Share2 :size="14" />
+                <span>分享链接</span>
+              </span>
+            </button>
+            <button v-if="!IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="go('settings')">
               <span class="inline-flex items-center gap-2">
                 <Smartphone :size="14" />
                 <span>手机访问</span>
               </span>
             </button>
-            <button type="button" class="nav-row focus-ring" @click="handleLogout">
+            <a
+              :href="GITHUB_REPO_URL"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-row focus-ring no-underline"
+            >
+              <span class="inline-flex items-center gap-2">
+                <Github :size="14" />
+                <span>GitHub</span>
+              </span>
+              <ArrowUpRight :size="12" style="color: var(--text-muted);" />
+            </a>
+            <button v-if="!IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="handleLogout">
               <span class="inline-flex items-center gap-2 truncate">
                 <LogOut :size="14" class="shrink-0" />
                 <span class="truncate">{{ sessionState.userId }}</span>
               </span>
               <span class="text-xs shrink-0" style="color: var(--text-muted);">切换</span>
             </button>
-          </template>
+          </div>
         </div>
       </div>
     </aside>
@@ -453,19 +461,21 @@ defineExpose({
           </div>
 
           <div class="pt-3 flex flex-col gap-0.5 hairline-t">
-            <button
-              v-if="syncState.enabled"
-              type="button"
-              class="nav-row focus-ring mb-0.5"
-              :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
-              @click="go('settings')"
-            >
+            <button type="button" class="nav-row focus-ring" @click="handleOpenPair">
               <span class="inline-flex items-center gap-2 min-w-0">
-                <Loader2 v-if="syncState.phase === 'syncing'" :size="13" class="animate-spin shrink-0" />
-                <AlertCircle v-else-if="syncState.phase === 'error'" :size="13" class="shrink-0" />
-                <CloudOff v-else-if="syncState.phase === 'offline'" :size="13" class="shrink-0" />
-                <Cloud v-else :size="13" class="shrink-0" />
-                <span class="text-xs tnum truncate">{{ syncPillText }}</span>
+                <QrCode :size="14" class="shrink-0" />
+                <span class="truncate">配对设备</span>
+              </span>
+              <span
+                v-if="syncState.enabled"
+                class="inline-flex items-center gap-1 text-xs tnum shrink-0"
+                :style="syncState.phase === 'error' ? 'color: var(--status-danger-fg);' : 'color: var(--text-muted);'"
+              >
+                <Loader2 v-if="syncState.phase === 'syncing'" :size="11" class="animate-spin shrink-0" />
+                <AlertCircle v-else-if="syncState.phase === 'error'" :size="11" class="shrink-0" />
+                <CloudOff v-else-if="syncState.phase === 'offline'" :size="11" class="shrink-0" />
+                <Cloud v-else :size="11" class="shrink-0" />
+                <span>{{ syncBadgeText }}</span>
               </span>
             </button>
             <button type="button" class="nav-row focus-ring" @click="go('banks')">
@@ -486,30 +496,39 @@ defineExpose({
                 <span>设置</span>
               </span>
             </button>
-            <button v-if="IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="shareLink">
-              <span class="inline-flex items-center gap-2">
-                <Share2 :size="14" />
-                <span>分享链接</span>
-              </span>
-            </button>
-            <a
-              :href="GITHUB_REPO_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-row focus-ring no-underline"
-            >
-              <span class="inline-flex items-center gap-2">
-                <Github :size="14" />
-                <span>GitHub</span>
-              </span>
-              <ArrowUpRight :size="12" style="color: var(--text-muted);" />
-            </a>
-            <button v-if="!IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="handleLogout">
-              <span class="inline-flex items-center gap-2 truncate">
-                <LogOut :size="14" class="shrink-0" />
-                <span class="truncate">切换账号（{{ sessionState.userId }}）</span>
-              </span>
-            </button>
+
+            <div class="mt-1 pt-1.5 flex flex-col gap-0.5 hairline-t">
+              <button v-if="IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="shareLink">
+                <span class="inline-flex items-center gap-2">
+                  <Share2 :size="14" />
+                  <span>分享链接</span>
+                </span>
+              </button>
+              <button v-if="!IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="go('settings')">
+                <span class="inline-flex items-center gap-2">
+                  <Smartphone :size="14" />
+                  <span>手机访问</span>
+                </span>
+              </button>
+              <a
+                :href="GITHUB_REPO_URL"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nav-row focus-ring no-underline"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Github :size="14" />
+                  <span>GitHub</span>
+                </span>
+                <ArrowUpRight :size="12" style="color: var(--text-muted);" />
+              </a>
+              <button v-if="!IS_STATIC_MODE" type="button" class="nav-row focus-ring" @click="handleLogout">
+                <span class="inline-flex items-center gap-2 truncate">
+                  <LogOut :size="14" class="shrink-0" />
+                  <span class="truncate">切换账号（{{ sessionState.userId }}）</span>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </aside>

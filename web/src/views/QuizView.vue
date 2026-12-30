@@ -394,7 +394,7 @@ function onKeydown(e: KeyboardEvent) {
           </div>
 
           <h2
-            class="m-0 font-medium"
+            class="m-0 font-medium whitespace-pre-line"
             :style="{
               fontSize: isMobile ? '16px' : '17px',
               lineHeight: isMobile ? '1.7' : '1.75',
@@ -573,7 +573,7 @@ function onKeydown(e: KeyboardEvent) {
           style="color: var(--text-muted);"
         >
           <span class="inline-flex items-center gap-1.5">
-            <span class="kbd-cap">A–D</span> 选择
+            <span class="kbd-cap">{{ currentQuestion.options.E ? 'A–E' : 'A–D' }}</span> 选择
           </span>
           <span class="inline-flex items-center gap-1.5">
             <span class="kbd-cap">{{ formatKeyLabel(shortcuts.submit) }}</span> 提交 / 下一题

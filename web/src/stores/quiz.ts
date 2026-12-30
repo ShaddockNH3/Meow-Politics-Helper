@@ -35,15 +35,6 @@ export const quizState = reactive({
   paletteFilter: 'all' as 'all' | 'wrong' | 'todo',
 })
 
-let autoNextTimer: ReturnType<typeof setTimeout> | null = null
-
-export function clearAutoNextTimer(): void {
-  if (autoNextTimer) {
-    clearTimeout(autoNextTimer)
-    autoNextTimer = null
-  }
-}
-
 export const currentQuestion = computed(() => quizState.questions[quizState.index] || null)
 export const currentAnswer = computed(() => quizState.answers[quizState.index] || null)
 export const totalCount = computed(() => quizState.questions.length)
@@ -201,7 +192,6 @@ export function resumeSavedSession(): boolean {
     clearSavedSession()
     return false
   }
-  clearAutoNextTimer()
   quizState.mode = 'quizMode'
   quizState.courseKey = saved.course
   coursesState.selectedCourse = saved.course
@@ -230,7 +220,6 @@ export async function startCourseSession(
     order?: OrderChoice
   } = {},
 ): Promise<boolean> {
-  clearAutoNextTimer()
   const mode = opts.mode || 'quizMode'
   const chapters = opts.chapters?.length ? [...opts.chapters] : ['all']
   const order = opts.order || quizState.order || 'sequential'
@@ -278,7 +267,6 @@ export async function startCourseSession(
 }
 
 export async function startIncorrectSession(courseKey: string): Promise<boolean> {
-  clearAutoNextTimer()
   quizState.loading = true
   try {
     const resp = await api.incorrectStart(sessionState.userId, courseKey)
@@ -319,7 +307,6 @@ export function startRoundWrongQuestions(): boolean {
     showToast('本轮没有错题', 'neutral')
     return false
   }
-  clearAutoNextTimer()
   quizState.mode = 'incorrectReview'
   quizState.questions = wrongList
   quizState.index = 0
@@ -410,13 +397,7 @@ export async function submitCurrentAnswer(): Promise<void> {
       sessionState.preferences.autoNext &&
       quizState.index < quizState.questions.length - 1
     ) {
-      clearAutoNextTimer()
-      const currentIdx = quizState.index
-      autoNextTimer = setTimeout(() => {
-        if (quizState.index === currentIdx && quizState.index < quizState.questions.length - 1) {
-          jumpToQuestion(quizState.index + 1)
-        }
-      }, 350)
+      jumpToQuestion(quizState.index + 1)
     }
   } catch (err) {
     showToast(err instanceof Error ? err.message : '提交答案失败', 'danger')
@@ -460,7 +441,6 @@ export function toggleFlag(index = quizState.index): void {
 
 export function jumpToQuestion(targetIndex: number): void {
   if (targetIndex < 0 || targetIndex >= quizState.questions.length) return
-  clearAutoNextTimer()
   quizState.index = targetIndex
   const existing = quizState.answers[targetIndex]
   quizState.draftSelections = existing?.selections ? [...existing.selections] : []
@@ -475,12 +455,10 @@ export function jumpToQuestion(targetIndex: number): void {
 }
 
 export function finishQuizSession(): void {
-  clearAutoNextTimer()
   if (quizState.mode === 'quizMode') clearSavedSession()
 }
 
 export function resetQuizState(): void {
-  clearAutoNextTimer()
   quizState.questions = []
   quizState.index = 0
   quizState.answers = {}

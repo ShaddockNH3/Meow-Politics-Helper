@@ -1,0 +1,464 @@
+[
+    {
+        "question_number": "1",
+        "question_type": "单选题",
+        "question_text": "“风定花犹落，鸟鸣山更幽”形象地表达了动和静的辩证关系是（）",
+        "options": {
+            "A": "静不是动，动不是静",
+            "B": "静中有动，动中有静",
+            "C": "动是必然的，静是偶然的",
+            "D": "动是静的原因，静是动的结果"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "2",
+        "question_type": "单选题",
+        "question_text": "“挟泰山以超北海，语人曰吾不能，是诚不能也。为长者折枝，语人曰吾不能，是不为也，非不能也”。《孟子》中的这段话启示我们，做事情时要区分可能性和不可能性，二者的区别在于（）",
+        "options": {
+            "A": "人的主观努力程度",
+            "B": "对人是否有利",
+            "C": "现实中有无根据和条件",
+            "D": "现实中的根据和条件是否充分"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "3",
+        "question_type": "单选题",
+        "question_text": "马克思根据人的发展状况把人类历史划分为三大形态。它们是（）",
+        "options": {
+            "A": "自然经济社会、商品经济社会、时间经济社会",
+            "B": "原始公有制社会、私有制社会、共产主义公有制社会",
+            "C": "农业社会、工业社会、信息社会",
+            "D": "人的依赖性社会、物的依赖性社会、人的自由全面发展社会"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "4",
+        "question_type": "单选题",
+        "question_text": "列宁说：“意识到自己的奴隶地位而与之斗争的奴隶，是革命家。没有意识到自己的奴隶的地位而过着默默无言、浑浑噩噩，忍气吞声的奴隶生活的奴隶，是十足的奴隶。对奴隶生活的各种好处津津乐道，并对和善的好主人感激不尽以至垂涎欲滴的奴隶是奴才，是无耻之徒。”这三种奴隶的思想意识之所以有如此大的差异，是由于（）",
+        "options": {
+            "A": "人的社会意识并不都是社会存在的反映",
+            "B": "人的社会意识与社会存在具有不一致性",
+            "C": "人的社会意识中的各种形式之间相互作用",
+            "D": "人的社会意识具有历史继承性"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "5",
+        "question_type": "单选题",
+        "question_text": "货币的本质是（）",
+        "options": {
+            "A": "商品交换的媒介物",
+            "B": "商品价值的一般等价物",
+            "C": "商品的等价物",
+            "D": "商品相对价值形式"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "6",
+        "question_type": "单选题",
+        "question_text": "在资本主义社会，农业资本家和土地所有者之间争夺的是（）",
+        "options": {
+            "A": "形成级差地租I 的超额利润",
+            "B": "形成级差地租II 的超额利润",
+            "C": "形成绝对地租的超额利润",
+            "D": "形成垄断地租的超额利润"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "7",
+        "question_type": "单选题",
+        "question_text": "作为商品的资本是（）",
+        "options": {
+            "A": "商业资本",
+            "B": "借贷资本",
+            "C": "产业资本",
+            "D": "流通资本"
+        },
+        "correct_answer": "B",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "8",
+        "question_type": "单选题",
+        "question_text": "在中国共产党的历史上，第一次鲜明地提出“马克思主义中国化”的命题和任务的会议是（）",
+        "options": {
+            "A": "党的二大",
+            "B": "遵义会议",
+            "C": "党的六届六中全会",
+            "D": "党的七大"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "9",
+        "question_type": "单选题",
+        "question_text": "国民革命失败后，毛泽东在八七会议上提出的著名论断是（）",
+        "options": {
+            "A": "须知政权是由枪杆子中取得的",
+            "B": "兵民是胜利之本",
+            "C": "一切反动派都是纸老虎",
+            "D": "星星之火，可以燎原"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "10",
+        "question_type": "单选题",
+        "question_text": "1957 年，毛泽东在《关于正确处理人民内部矛盾的问题》中指出，在我国，工人阶级与民族资产阶级的矛盾属于人民内部的矛盾。如果处理不当，会变成（）",
+        "options": {
+            "A": "对抗性的敌我矛盾",
+            "B": "非对抗性的敌我矛盾",
+            "C": "对抗性的人民内部矛盾",
+            "D": "非对抗性的人民内部矛盾"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "11",
+        "question_type": "单选题",
+        "question_text": "“三个代表”重要思想的根本出发点和落脚点是（）",
+        "options": {
+            "A": "实现社会主义现代化",
+            "B": "发展社会主义社会生产力",
+            "C": "发展社会主义民主，尊重和保障人权",
+            "D": "实现人民愿望、满足人民需要、维护人民利益"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "12",
+        "question_type": "单选题",
+        "question_text": "社会主义道德建设的核心是（）",
+        "options": {
+            "A": "为人民服务",
+            "B": "集体主义",
+            "C": "诚实守信",
+            "D": "爱国主义"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "13",
+        "question_type": "单选题",
+        "question_text": "中国共产党和中国政府始终尊重和保护人权，认为首要的人权是（）",
+        "options": {
+            "A": "参政权、议政权",
+            "B": "自由权、平等权",
+            "C": "生存权、发展权",
+            "D": "选举权、被选举权"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "14",
+        "question_type": "单选题",
+        "question_text": "《中共中央关于构建社会主义和谐社会若干重大问题的决定》指出，社会和谐是中国特色社会主义的（）",
+        "options": {
+            "A": "根本任务",
+            "B": "根本原则",
+            "C": "本质属性",
+            "D": "基本要求"
+        },
+        "correct_answer": "C",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "15",
+        "question_type": "单选题",
+        "question_text": "胡锦涛在学习《江泽民文选》报告会上的讲话中指出，我们学习《江泽民文选》必须牢牢把握的主题是（）",
+        "options": {
+            "A": "建设中国特色社会主义",
+            "B": "以经济建设为中心",
+            "C": "完善社会主义民主和法制",
+            "D": "加强社会主义精神文明建设"
+        },
+        "correct_answer": "A",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "16",
+        "question_type": "单选题",
+        "question_text": "中俄两国互办“国家年”活动是两国最高领导人做出的一项重大政治决定。这表明（）",
+        "options": {
+            "A": "两国的合作重点已转向文化领域",
+            "B": "中俄战略协作伙伴关系的内涵已发生根本变化",
+            "C": "“国家年”活动将成为中俄双边长期交往的主线",
+            "D": "双方将全面提升在各个领域的合作水平"
+        },
+        "correct_answer": "D",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "17",
+        "question_type": "多选题",
+        "question_text": "关于龙的形象，自古以来就有“角似鹿、头似驼、眼似兔、项似蛇、腹似蜃、鳞似鱼、爪似鹰、掌似虎、耳似牛”的说法，这表明（）",
+        "options": {
+            "A": "观念的东西是移入人脑并在人脑中改造过的物质的东西",
+            "B": "一切观念都是现实的模仿",
+            "C": "虚幻的观念也是对事物本质的反映",
+            "D": "任何观念都可以从现实世界中找到其物质“原型”"
+        },
+        "correct_answer": "AD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "18",
+        "question_type": "多选题",
+        "question_text": "某地乡村公路边有很多柿子园。金秋时节，农民采摘柿子时，最后总要在树上留一些熟透的柿子。农民们说，这是留给喜鹊的食物。每到冬天，喜鹊都在果树上筑巢过冬，到春天也不飞走，整天忙着捕捉果树上的虫子，从而保证了来年柿子的丰收。从这个事例中，我们受到的启示是（）",
+        "options": {
+            "A": "事物之间有其固有的客观联系",
+            "B": "人们可以发现并利用规律来实现自己的目的",
+            "C": "人与自然的关系是相互利用的关系",
+            "D": "保持生态的平衡是人类生存发展的必要条件"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "19",
+        "question_type": "多选题",
+        "question_text": "2006 年7 月12 日凌晨，刘翔在瑞士洛桑国际田联超级大奖赛男子110 米栏比赛中，以12 秒88 勇夺冠军，打破了由英国名将科林·杰克逊保持13 年之久的12 秒91 的世界记录。科林·杰克逊在谈起自己已被打破记录时，没有一丝沮丧：“我一点也不失望，正相反，我感到非常兴奋。”他说：“记录本来就是用来被打破的。”这在哲学上的启示是（）",
+        "options": {
+            "A": "创新是永无止境的",
+            "B": "不断超越前人是历史发展的规律",
+            "C": "凡是在历史上产生的都要在历史上灭亡",
+            "D": "一切事物都是作为过程而存在，作为过程而发展"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "20",
+        "question_type": "多选题",
+        "question_text": "以人为本是科学发展观的本质和核心。以人为本中的“人”是指（）",
+        "options": {
+            "A": "具体的、现实的人",
+            "B": "广大人民群众",
+            "C": "作为个体的人",
+            "D": "社会全体成员"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "21",
+        "question_type": "多选题",
+        "question_text": "商品的市场价格发生变化（）",
+        "options": {
+            "A": "与货币的价值量变化无关",
+            "B": "与商品的价值量变化有关",
+            "C": "与商品的生产价格无关",
+            "D": "与商品的供求变化有关"
+        },
+        "correct_answer": "BD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "22",
+        "question_type": "多选题",
+        "question_text": "利润率表示全部预付资本的增殖程度，提高利润率的途径有（）",
+        "options": {
+            "A": "提高剩余价值率",
+            "B": "提高资本有机构成",
+            "C": "加快资本周转速度",
+            "D": "节省不变资本"
+        },
+        "correct_answer": "AD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "23",
+        "question_type": "多选题",
+        "question_text": "生产要素市场包括（）",
+        "options": {
+            "A": "土地市场",
+            "B": "商品市场",
+            "C": "资本市场",
+            "D": "劳动力市场"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "24",
+        "question_type": "多选题",
+        "question_text": "G-W-G’是（）",
+        "options": {
+            "A": "货币资本的循环公式",
+            "B": "生产资本的循环公式",
+            "C": "商品资本的循环公式",
+            "D": "资本总公式"
+        },
+        "correct_answer": "AD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "25",
+        "question_type": "多选题",
+        "question_text": "新民主主义革命时期，以国共合作为基础所建立的统一战线有（）",
+        "options": {
+            "A": "国民革命联合战线",
+            "B": "工农民主统一战线",
+            "C": "抗日民族统一战线",
+            "D": "人民民主统一战线"
+        },
+        "correct_answer": "AC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "26",
+        "question_type": "多选题",
+        "question_text": "1942 年，毛泽东在《整顿党的作风》中指出，我们要的是马克思列宁主义的学风。学风问题主要是指（）",
+        "options": {
+            "A": "对待知识分子的态度问题",
+            "B": "领导机关、全体干部、全体党员的思想方法问题",
+            "C": "我们对待马克思列宁主义的态度问题",
+            "D": "全党同志的工作态度问题"
+        },
+        "correct_answer": "BCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "27",
+        "question_type": "多选题",
+        "question_text": "20 世纪50 年代中期，邓小平多次强调，执政的中国共产党必须接受来自几个方面的监督，具体包括（）",
+        "options": {
+            "A": "党内的监督",
+            "B": "人民群众的监督",
+            "C": "海外人士的监督",
+            "D": "民主党派和无党派民主人士的监督"
+        },
+        "correct_answer": "ABD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "28",
+        "question_type": "多选题",
+        "question_text": "坚持和完善社会主义初级阶段个人收入分配制度，就要规范收入分配秩序，其中包括（）",
+        "options": {
+            "A": "着力提高低收入者收入水平",
+            "B": "逐步扩大中等收入者比重",
+            "C": "有效调节过高收入",
+            "D": "坚决取缔非法收入"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "29",
+        "question_type": "多选题",
+        "question_text": "依法治国是中国共产党领导人民治理国家的基本方略，其基本要点有（）",
+        "options": {
+            "A": "中国共产党领导人民实行依法治国",
+            "B": "形成一套比较完备的法律制度",
+            "C": "对国家事务、经济文化事业和社会事务的管理工作都要依法进行",
+            "D": "依法治国的最重要依据是宪法和法律"
+        },
+        "correct_answer": "ACD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "30",
+        "question_type": "多选题",
+        "question_text": "建设社会主义新农村的一项重要任务是培养新型农民，具体措施有（）",
+        "options": {
+            "A": "加快发展农村义务教育",
+            "B": "加强劳动力技能培训",
+            "C": "发展农村文化事业",
+            "D": "加速农村剩余劳动力的转移"
+        },
+        "correct_answer": "ABC",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "31",
+        "question_type": "多选题",
+        "question_text": "社会主义核心价值体系是建设和谐文化的根本，它的基本内容包括（）",
+        "options": {
+            "A": "马克思主义指导思想",
+            "B": "中国特色社会主义共同理想",
+            "C": "以爱国主义为核心的民族精神和以改革创新为核心的时代精神",
+            "D": "社会主义荣辱观"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "32",
+        "question_type": "多选题",
+        "question_text": "从2006 年1 月1 日起，我国废止《农业税条例》，这是具有划时代意义的历史事件，它有利于（）",
+        "options": {
+            "A": "促进城乡税制的统一",
+            "B": "推进工业反哺农业、城市支持农村",
+            "C": "逐步清除城乡差别，推进城乡统筹发展",
+            "D": "增加农民收入，提高消费水平"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    },
+    {
+        "question_number": "33",
+        "question_type": "多选题",
+        "question_text": "中非合作论坛是首脑外交的新形式。中国国家主席、副主席和总理及非洲4 国的总统和非洲统一组织秘书长参加了第一届部长级会议并发表讲话；14 个非洲国家的领导人及44 个国家的88 位部长参加了2003 年第二届部长级会议；2006 年的中非合作论坛北京峰会更是吸引了非洲40 多个国家的元首和政府首脑参加。首脑外交对中非关系的重要意义主要表现在（）",
+        "options": {
+            "A": "推动了和平、稳定、公正、合理的国际新秩序的建立",
+            "B": "增进了友谊，促进了贸易往来",
+            "C": "体现了平等观念",
+            "D": "开辟了“南南合作”的新路"
+        },
+        "correct_answer": "ABCD",
+        "error_count": 0,
+        "correct_count": 0
+    }
+]

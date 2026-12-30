@@ -2,7 +2,8 @@
 import { coursesState } from '@/stores/courses'
 import { startCourseSession } from '@/stores/quiz'
 import { sessionState, showToast, updatePreferences } from '@/stores/session'
-import { BookOpen, Inbox, LayoutGrid, PanelRight, Search, Settings, SlidersHorizontal, Upload } from 'lucide-vue-next'
+import { openPairDialog } from '@/stores/sync'
+import { BookOpen, Inbox, LayoutGrid, PanelRight, QrCode, Search, Settings, SlidersHorizontal, Upload } from 'lucide-vue-next'
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -71,6 +72,16 @@ const items = computed<CmdItem[]>(() => {
       run: () => {
         sessionState.commandOpen = false
         void router.push({ name: 'import' })
+      },
+    },
+    {
+      id: 'sync-pair',
+      label: '配对设备',
+      meta: '同步',
+      icon: QrCode,
+      run: () => {
+        sessionState.commandOpen = false
+        openPairDialog()
       },
     },
     {
